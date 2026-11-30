@@ -15,9 +15,9 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
 
 // 三级模型调度配置：
-// 第1顺位：gemini-4-hydrogen（重试 3 次）
+// 第1顺位：gemini-4-hydrogen（思考等级 HIGH，重试 3 次）
 // 第2顺位：deepseek-flash（重试 3 次，max_tokens: 8192）
-// 第3顺位：gemini-3.8-flash（重试 3 次）
+// 第3顺位：gemini-3.8-flash（思考等级 HIGH，重试 3 次）
 const PRIMARY_GEMINI_MODEL = 'gemini-4-hydrogen';
 const PRIMARY_GEMINI_RETRIES = 3;
 
@@ -98,8 +98,8 @@ function prepareArticleImage(slug) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// 带 120 秒超时控制的 fetch（兼容长文深度生成）
-async function fetchWithTimeout(url, options, timeoutMs = 120000) {
+// 带 150 秒超时控制的 fetch（兼容 HIGH 思考等级与长文深度生成）
+async function fetchWithTimeout(url, options, timeoutMs = 150000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -164,7 +164,7 @@ ${topicInstruction}
 
 // ================= 4. 三级模型调用与兜底逻辑 =================
 
-// 通用 Gemini 调用函数（支持首选与兜底模型复用）
+// 通用 Gemini 调用函数（首选 gemini-4-hydrogen 与兜底 gemini-3.8-flash 均显式开启 HIGH 思考等级）
 async function callGeminiModel(model, stageLabel, maxRetries, prompt) {
   if (!GEMINI_API_KEY) {
     throw new Error(`未检测到环境变量 GEMINI_API_KEY，跳过 ${model}`);
@@ -172,18 +172,30 @@ async function callGeminiModel(model, stageLabel, maxRetries, prompt) {
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
 
+  const generationConfig = {
+    temperature: 0.65,
+    maxOutputTokens: 16384,
+    responseMimeType: 'application/json'
+  };
+
+  // 主模型与兜底模型均开启 HIGH 思考等级
+  const useHighThinking = model === PRIMARY_GEMINI_MODEL || model === FALLBACK_GEMINI_MODEL;
+  if (useHighThinking) {
+    generationConfig.thinkingConfig = {
+      thinkingLevel: 'HIGH'
+    };
+  }
+
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      console.log(`[${stageLabel}] 正在调用 ${model}（第 ${attempt}/${maxRetries} 次尝试）...`);
+      const thinkingTag = useHighThinking ? ' [思考等级: HIGH]' : '';
+      console.log(`[${stageLabel}] 正在调用 ${model}${thinkingTag}（第 ${attempt}/${maxRetries} 次尝试）...`);
       const response = await fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.65,
-            responseMimeType: 'application/json'
-          }
+          generationConfig
         })
       });
 
@@ -193,7 +205,13 @@ async function callGeminiModel(model, stageLabel, maxRetries, prompt) {
       }
 
       const data = await response.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const rawText = parts
+        .filter((part) => !part.thought)
+        .map((part) => part.text || '')
+        .join('')
+        .trim();
+
       if (!rawText) {
         throw new Error('Gemini 返回内容为空');
       }
@@ -202,7 +220,7 @@ async function callGeminiModel(model, stageLabel, maxRetries, prompt) {
       console.log(`[${stageLabel}] ${model} 生成成功！`);
       return parsed;
     } catch (error) {
-      const msg = error.name === 'AbortError' ? '请求超时（120秒）' : error.message;
+      const msg = error.name === 'AbortError' ? '请求超时（150秒）' : error.message;
       console.error(`[${stageLabel}] ${model} 第 ${attempt} 次尝试失败:`, msg);
       if (attempt < maxRetries) {
         const waitMs = attempt * 4000;
@@ -262,7 +280,7 @@ async function callDeepSeekSecondary(prompt) {
       console.log(`[二级备用] ${SECONDARY_DEEPSEEK_MODEL} 生成成功！`);
       return parsed;
     } catch (error) {
-      const msg = error.name === 'AbortError' ? '请求超时（120秒）' : error.message;
+      const msg = error.name === 'AbortError' ? '请求超时（150秒）' : error.message;
       console.error(`[二级备用] ${SECONDARY_DEEPSEEK_MODEL} 第 ${attempt} 次尝试失败:`, msg);
       if (attempt < SECONDARY_DEEPSEEK_RETRIES) {
         const waitMs = attempt * 3000;
@@ -302,7 +320,7 @@ async function main() {
   const prompt = buildPrompt(currentTask.title);
   let articleData;
 
-  // 严格按顺序执行：1. gemini-4-hydrogen -> 2. deepseek-flash -> 3. gemini-3.8-flash
+  // 严格按顺序执行：1. gemini-4-hydrogen (HIGH) -> 2. deepseek-flash -> 3. gemini-3.8-flash (HIGH)
   try {
     articleData = await callGeminiModel(PRIMARY_GEMINI_MODEL, '首选主力', PRIMARY_GEMINI_RETRIES, prompt);
   } catch (primaryErr) {
