@@ -12,11 +12,20 @@ const PROMPTS_FILE = path.resolve('scripts/image-prompts.md');
 
 // 从环境变量 / GitHub Secrets 读取 API Key（严禁硬编码进代码）
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_MODEL = 'gemini-4-hydrogen';
-const GEMINI_MAX_RETRIES = 3;
-
 const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
-const DEEPSEEK_MODEL = 'deepseek-flash';
+
+// 三级模型调度配置：
+// 第1顺位：gemini-4-hydrogen（重试 3 次）
+// 第2顺位：deepseek-flash（重试 3 次，max_tokens: 8192）
+// 第3顺位：gemini-3.8-flash（重试 3 次）
+const PRIMARY_GEMINI_MODEL = 'gemini-4-hydrogen';
+const PRIMARY_GEMINI_RETRIES = 3;
+
+const SECONDARY_DEEPSEEK_MODEL = 'deepseek-flash';
+const SECONDARY_DEEPSEEK_RETRIES = 3;
+
+const FALLBACK_GEMINI_MODEL = 'gemini-3.8-flash';
+const FALLBACK_GEMINI_RETRIES = 3;
 
 // ================= 2. 工具函数 =================
 
@@ -89,6 +98,27 @@ function prepareArticleImage(slug) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// 带 120 秒超时控制的 fetch（兼容长文深度生成）
+async function fetchWithTimeout(url, options, timeoutMs = 120000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// 校验返回 JSON 是否包含完整必填字段
+function parseAndValidateArticleJson(rawText, sourceName) {
+  const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+  const parsed = JSON.parse(cleaned);
+  if (!parsed || typeof parsed.content !== 'string' || parsed.content.trim().length < 200) {
+    throw new Error(`${sourceName} 返回的 JSON 缺少有效正文 content`);
+  }
+  return parsed;
+}
+
 // ================= 3. 提示词构造函数 =================
 function buildPrompt(rawTitle) {
   const topicInstruction = rawTitle && rawTitle.trim() !== ''
@@ -132,20 +162,20 @@ ${topicInstruction}
 `.trim();
 }
 
-// ================= 4. 双模型调用与兜底逻辑 =================
+// ================= 4. 三级模型调用与兜底逻辑 =================
 
-// 主力模型：Gemini 4 Hydrogen（带多次重试）
-async function callGeminiWithRetry(prompt) {
+// 通用 Gemini 调用函数（支持首选与兜底模型复用）
+async function callGeminiModel(model, stageLabel, maxRetries, prompt) {
   if (!GEMINI_API_KEY) {
-    throw new Error('未检测到环境变量 GEMINI_API_KEY，跳过主力模型');
+    throw new Error(`未检测到环境变量 GEMINI_API_KEY，跳过 ${model}`);
   }
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
 
-  for (let attempt = 1; attempt <= GEMINI_MAX_RETRIES; attempt++) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      console.log(`[主力模型] 正在调用 ${GEMINI_MODEL}（第 ${attempt}/${GEMINI_MAX_RETRIES} 次尝试）...`);
-      const response = await fetch(url, {
+      console.log(`[${stageLabel}] 正在调用 ${model}（第 ${attempt}/${maxRetries} 次尝试）...`);
+      const response = await fetchWithTimeout(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -168,61 +198,81 @@ async function callGeminiWithRetry(prompt) {
         throw new Error('Gemini 返回内容为空');
       }
 
-      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-      const parsed = JSON.parse(cleaned);
-      console.log(`[主力模型] ${GEMINI_MODEL} 生成成功！`);
+      const parsed = parseAndValidateArticleJson(rawText, model);
+      console.log(`[${stageLabel}] ${model} 生成成功！`);
       return parsed;
     } catch (error) {
-      console.error(`[主力模型] 第 ${attempt} 次尝试失败:`, error.message);
-      if (attempt < GEMINI_MAX_RETRIES) {
+      const msg = error.name === 'AbortError' ? '请求超时（120秒）' : error.message;
+      console.error(`[${stageLabel}] ${model} 第 ${attempt} 次尝试失败:`, msg);
+      if (attempt < maxRetries) {
+        const waitMs = attempt * 4000;
+        console.log(`等待 ${waitMs / 1000} 秒后重试...`);
+        await sleep(waitMs);
+      }
+    }
+  }
+
+  throw new Error(`[${stageLabel}] ${model} 连续 ${maxRetries} 次调用均失败`);
+}
+
+// 第 2 顺位备用模型：deepseek-flash（max_tokens: 8192 防止长文截断）
+async function callDeepSeekSecondary(prompt) {
+  if (!DEEPSEEK_API_KEY) {
+    throw new Error('未检测到环境变量 DEEPSEEK_API_KEY，跳过 DeepSeek');
+  }
+
+  for (let attempt = 1; attempt <= SECONDARY_DEEPSEEK_RETRIES; attempt++) {
+    try {
+      console.log(`[二级备用] 正在调用 ${SECONDARY_DEEPSEEK_MODEL}（第 ${attempt}/${SECONDARY_DEEPSEEK_RETRIES} 次尝试）...`);
+      const response = await fetchWithTimeout('https://api.deepseek.com/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
+        },
+        body: JSON.stringify({
+          model: SECONDARY_DEEPSEEK_MODEL,
+          messages: [
+            { role: 'system', content: '你是一个严格输出合法 JSON 格式的光伏行业资深编辑，禁止输出任何 Markdown 代码块标记或额外说明。' },
+            { role: 'user', content: prompt }
+          ],
+          max_tokens: 8192,
+          temperature: 0.65,
+          response_format: { type: 'json_object' }
+        })
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errText}`);
+      }
+
+      const data = await response.json();
+      const choice = data?.choices?.[0];
+      if (choice?.finish_reason === 'length') {
+        throw new Error('输出达到 max_tokens (8192) 上限被截断，JSON 不完整');
+      }
+
+      const rawText = choice?.message?.content;
+      if (!rawText || !rawText.trim()) {
+        throw new Error('DeepSeek 返回内容为空');
+      }
+
+      const parsed = parseAndValidateArticleJson(rawText, SECONDARY_DEEPSEEK_MODEL);
+      console.log(`[二级备用] ${SECONDARY_DEEPSEEK_MODEL} 生成成功！`);
+      return parsed;
+    } catch (error) {
+      const msg = error.name === 'AbortError' ? '请求超时（120秒）' : error.message;
+      console.error(`[二级备用] ${SECONDARY_DEEPSEEK_MODEL} 第 ${attempt} 次尝试失败:`, msg);
+      if (attempt < SECONDARY_DEEPSEEK_RETRIES) {
         const waitMs = attempt * 3000;
         console.log(`等待 ${waitMs / 1000} 秒后重试...`);
         await sleep(waitMs);
       }
     }
   }
-  throw new Error(`${GEMINI_MODEL} 连续 ${GEMINI_MAX_RETRIES} 次调用均失败`);
-}
 
-// 备用兜底模型：deepseek-flash
-async function callDeepSeekFallback(prompt) {
-  if (!DEEPSEEK_API_KEY) {
-    throw new Error('未检测到环境变量 DEEPSEEK_API_KEY，无法执行兜底生成');
-  }
-
-  console.log(`[备用兜底] 主力模型不可用，正在切换至 ${DEEPSEEK_MODEL}...`);
-  const response = await fetch('https://api.deepseek.com/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${DEEPSEEK_API_KEY}`
-    },
-    body: JSON.stringify({
-      model: DEEPSEEK_MODEL,
-      messages: [
-        { role: 'system', content: '你是一个严格输出合法 JSON 格式的光伏行业资深编辑，禁止输出任何 Markdown 代码块标记或额外说明。' },
-        { role: 'user', content: prompt }
-      ],
-      temperature: 0.65,
-      response_format: { type: 'json_object' }
-    })
-  });
-
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(`DeepSeek HTTP ${response.status}: ${errText}`);
-  }
-
-  const data = await response.json();
-  const rawText = data?.choices?.[0]?.message?.content;
-  if (!rawText) {
-    throw new Error('DeepSeek 返回内容为空');
-  }
-
-  const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-  const parsed = JSON.parse(cleaned);
-  console.log(`[备用兜底] ${DEEPSEEK_MODEL} 生成成功！`);
-  return parsed;
+  throw new Error(`[二级备用] ${SECONDARY_DEEPSEEK_MODEL} 连续 ${SECONDARY_DEEPSEEK_RETRIES} 次调用均失败`);
 }
 
 // ================= 5. 主流程执行 =================
@@ -251,11 +301,18 @@ async function main() {
 
   const prompt = buildPrompt(currentTask.title);
   let articleData;
+
+  // 严格按顺序执行：1. gemini-4-hydrogen -> 2. deepseek-flash -> 3. gemini-3.8-flash
   try {
-    articleData = await callGeminiWithRetry(prompt);
-  } catch (geminiErr) {
-    console.warn(geminiErr.message);
-    articleData = await callDeepSeekFallback(prompt);
+    articleData = await callGeminiModel(PRIMARY_GEMINI_MODEL, '首选主力', PRIMARY_GEMINI_RETRIES, prompt);
+  } catch (primaryErr) {
+    console.warn(`${primaryErr.message}，正在切换至二级备用 ${SECONDARY_DEEPSEEK_MODEL}...`);
+    try {
+      articleData = await callDeepSeekSecondary(prompt);
+    } catch (secondaryErr) {
+      console.warn(`${secondaryErr.message}，正在切换至最终兜底 ${FALLBACK_GEMINI_MODEL}...`);
+      articleData = await callGeminiModel(FALLBACK_GEMINI_MODEL, '最终兜底', FALLBACK_GEMINI_RETRIES, prompt);
+    }
   }
 
   const escapeYaml = (str) => String(str || '').replace(/"/g, '\\"').replace(/\n+/g, ' ').trim();
