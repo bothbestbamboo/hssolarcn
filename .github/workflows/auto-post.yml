@@ -1,0 +1,44 @@
+name: Auto Publish Solar Blog (www.hssolar.cn)
+
+on:
+  schedule:
+    # 每天 UTC 05:00（北京时间 13:00）和 UTC 21:00（北京时间次日 05:00）各触发一次
+    - cron: '0 5,21 * * *'
+  # 允许你在 GitHub 网页端手动点击按钮随时测试运行
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-commit:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 拉取最新仓库代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 配置 Node.js 20 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 执行自动生成博文脚本
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: node scripts/auto-post.mjs
+
+      - name: 自动提交新博文、占位图与记录文件
+        run: |
+          git config --local user.email "bot@hssolar.cn"
+          git config --local user.name "HSSolar Auto Bot"
+          git add src/content/news/ public/Uploads/images/2026/ scripts/titles.json scripts/image-prompts.md
+          if git diff --staged --quiet; then
+            echo "没有新文件变更，跳过提交"
+          else
+            git commit -m "chore(blog): auto publish new article"
+            git push
+          fi
