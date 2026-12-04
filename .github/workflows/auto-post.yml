@@ -25,20 +25,23 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 执行自动生成博文脚本
+      - name: 执行自动生成博文与AI配图脚本
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: node scripts/auto-post.mjs
 
-      - name: 自动提交新博文、占位图与记录文件
+      - name: 自动提交新博文、AI封面图与记录文件
         run: |
           git config --local user.email "bot@hssolar.cn"
           git config --local user.name "HSSolar Auto Bot"
-          git add src/content/news/ public/Uploads/images/2026/ scripts/titles.json scripts/image-prompts.md
+          git add -f src/content/news/ public/Uploads/images/2026/ scripts/titles.json scripts/image-prompts.md
           if git diff --staged --quiet; then
             echo "没有新文件变更，跳过提交"
           else
-            git commit -m "chore(blog): auto publish new article"
+            git commit -m "chore(blog): auto publish new article with AI cover"
+            git pull --rebase origin main || git pull --rebase origin master
             git push
           fi
