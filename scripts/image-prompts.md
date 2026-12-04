@@ -53,3 +53,15 @@
   > 16:9宽屏比例，高端工业摄影风格，广角航拍视角展现晴朗蓝天下整齐排列的大型现代光伏发电站，前景特写一块极具科技感的深蓝色N型双面双玻光伏组件，太阳能板表面泛起细腻的金属硅晶光泽，光伏方阵一侧立有简洁现代的白色科技铭牌，上方清晰印有“天合光能 Trina Solar”品牌标识与英文LOGO，远处可见白色集装箱式液冷储能电站与智能跟踪支架系统，光影通透锐利，自然日光照射，8K超高清商业摄影质感，无杂乱水印。
 
 ---
+
+### news-84 | N型TOPCon光伏组件选购指南：技术原理、发电优势与版型场景参数对比
+- **生成时间**：2026-12-05 07:42:44（文本模型：`deepseek-flash`）
+- **配图来源**：`Cloudflare Workers AI (@cf/black-forest-labs/flux-1-schnell)`
+- **对应博文**：`src/content/news/news-84.md`
+- **图片路径**：`public/Uploads/images/2026/news-84.jpg`
+- **中文画面描述**：
+  > 16:9宽屏工业摄影，现代化N型TOPCon光伏组件自动化产线，蓝色机械臂正将182版型双玻光伏板吊装至输送线，组件表面细密栅线与电池片纹理清晰可见，车间地面为浅灰环氧地坪带柔和反光，冷白厂房灯光与高窗斜射的自然日光交汇，背景有穿洁净服的技术人员虚化走过，画面干净整洁，无任何文字水印
+- **英文生图提示词（FLUX）**：
+  > Wide-angle 16:9 commercial industrial photography of a modern automated N-type TOPCon solar module production line, blue robotic arms lifting a large bifacial glass-glass photovoltaic panel onto a conveyor, fine busbar grid and cell texture sharply visible on the module surface, light gray epoxy floor with soft reflections, cool white factory lighting blended with warm daylight streaming through tall windows, technicians in cleanroom suits blurred in the background, shallow depth of field, sharp focus, photorealistic, 8k, no text, no words, no letters, no watermark
+
+---
