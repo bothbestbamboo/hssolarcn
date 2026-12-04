@@ -10,13 +10,13 @@ const IMAGES_DIR = path.resolve('public/Uploads/images/2026');
 const TITLES_FILE = path.resolve('scripts/titles.json');
 const PROMPTS_FILE = path.resolve('scripts/image-prompts.md');
 
-// 从环境变量 / GitHub Secrets 读取 API Key（严禁硬编码进代码）
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const DEEPSEEK_API_KEY = process.env.DEEPSEEK_API_KEY;
+// 从环境变量 / GitHub Secrets 读取 API Key（自动去除首尾误粘贴的空格/换行）
+const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
+const DEEPSEEK_API_KEY = (process.env.DEEPSEEK_API_KEY || '').trim();
 
 // Cloudflare Workers AI 配置（免费额度每日 10,000 Neurons）
-const CF_ACCOUNT_ID = process.env.CF_ACCOUNT_ID || '';
-const CF_API_TOKEN = process.env.CF_API_TOKEN || '';
+const CF_ACCOUNT_ID = (process.env.CF_ACCOUNT_ID || '').trim();
+const CF_API_TOKEN = (process.env.CF_API_TOKEN || '').trim();
 const CF_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 
 // 三级文本模型调度配置：
@@ -350,7 +350,7 @@ function buildPrompt(rawTitle) {
     '   - coverPromptEn：专门用于 FLUX AI 模型的纯英文摄影级生图提示词（60~100 个英文单词）。要求：16:9 宽屏构图、工业商业摄影质感、自然光影、具体贴合本文光伏/储能主题（例如自动化光伏组件产线、工商业屋顶阵列、储能集装箱、逆变器或户外光伏水泵灌溉现场），必须明确强调 "no text, no words, no letters, no watermark"（避免 AI 在画面中生成乱码文字）。',
     '',
     '【输出格式要求】',
-    '必须且只能返回合法的 JSON 对象，不要包含 ```json 代码块包裹，也不要有任何额外解释文字。JSON 结构如下：',
+    '必须且只能返回合法的纯 JSON 对象，不要包含任何 Markdown 代码块包裹标记，也不要有任何额外解释文字。JSON 结构如下：',
     '{',
     '  "optimizedTitle": "核心关键词前置的优化后标题",',
     '  "summary": "文章核心摘要",',
@@ -370,7 +370,7 @@ async function callGeminiModel(model, stageLabel, maxRetries, prompt) {
   }
 
   const url =
-    '[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)' +
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
     model +
     ':generateContent?key=' +
     GEMINI_API_KEY;
@@ -457,6 +457,8 @@ async function callDeepSeekSecondary(prompt) {
     throw new Error('未检测到环境变量 DEEPSEEK_API_KEY，跳过 DeepSeek');
   }
 
+  const deepseekUrl = 'https://api.deepseek.com/chat/completions';
+
   for (let attempt = 1; attempt <= SECONDARY_DEEPSEEK_RETRIES; attempt++) {
     try {
       console.log(
@@ -468,7 +470,7 @@ async function callDeepSeekSecondary(prompt) {
           SECONDARY_DEEPSEEK_RETRIES +
           ' 次尝试）...'
       );
-      const response = await fetchWithTimeout('[https://api.deepseek.com/chat/completions](https://api.deepseek.com/chat/completions)', {
+      const response = await fetchWithTimeout(deepseekUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -585,7 +587,12 @@ async function main() {
   );
   const imageFrontmatterPath = '/Uploads/images/2026/' + imageFileName;
 
-  const escapeYaml = (str) => String(str || '').replace(/"/g, '\\"').replace(/\n+/g, ' ').trim();
+  const escapeYaml = (str) =>
+    String(str || '')
+      .replace(/\\/g, '\\\\')
+      .replace(/"/g, '\\"')
+      .replace(/\r?\n+/g, ' ')
+      .trim();
 
   const finalTitle = escapeYaml(
     articleData.optimizedTitle || currentTask.title || '光伏组件技术与应用解析（' + nextId + '）'
