@@ -55,6 +55,11 @@ function getBeijingDateTime() {
   );
 }
 
+// 将单个英文半角 ~ 转为中文全角 ～，防止 Astro GFM 将数值区间误解析为删除线
+function normalizeMarkdownTildes(text) {
+  return String(text || '').replace(/(?<![~\/])~(?!~)/g, '～');
+}
+
 // 扫描 src/content/news/ 获取下一个自增编号（确保从 79 开始）
 function getNextArticleNumber() {
   if (!fs.existsSync(NEWS_DIR)) {
@@ -335,7 +340,7 @@ function buildPrompt(rawTitle) {
     '【核心写作与结构要求】',
     '1. 必须适合 GEO（生成式引擎优化）：采用“结论前置、事实清晰、参数表格化”的写法。文章开头第一段必须直接给出核心定义或明确结论，便于 ChatGPT、DeepSeek、豆包、Perplexity 等 AI 搜索引擎直接抓取引用；正文中必须包含至少 1-2 个结构清晰的 Markdown 数据/参数对比表格。',
     '2. 先列提纲再写正文（禁止输出提纲）：在内部思考时先构建严谨的逻辑提纲，确保层层递进、数据真实可验证，但最终输出的 content 正文中绝对不能出现提纲。',
-    '3. 纯净排版要求：文中严禁出现任何形式的引用标记（如 [1]、[2]、[来源]、脚注等），保持页面干净整洁，方便直接发布。',
+    '3. 纯净排版要求：文中严禁出现任何形式的引用标记（如 [1]、[2]、[来源]、脚注等），保持页面干净整洁，方便直接发布；表示数值区间时请使用中文全角波浪号“～”（如 22.5%～23.2%、1～2nm），严禁使用英文半角波浪号，避免 Markdown 误渲染为删除线。',
     '4. 正文语言禁令与质感打磨：',
     '   - 正文中禁止出现“首先”、“其次”、“最后”、“总之”、“综上所述”这五个过渡词；',
     '   - 文章主标题（H1）不要再出现在正文 content 中（正文小节请使用 ## 和 ### 组织）；',
@@ -343,11 +348,11 @@ function buildPrompt(rawTitle) {
     '   - 精简冗余修饰，提高信息密度，补充具体技术细节与选型建议，增强说服力。',
     '5. 摘要与 SEO 字段要求：',
     '   - optimizedTitle：优化后的中文标题，核心关键词必须放在最靠前的位置（不要带网站后缀）；',
-    '   - summary：110~150 字的中文摘要，结论前置，概括文章核心价值，不含 AI 腔；',
-    '   - keywords：提取 1~3 个最核心的中文关键词，用英文逗号分隔（如：通威光伏, 光伏组件选型）。',
+    '   - summary：110～150 字的中文摘要，结论前置，概括文章核心价值，不含 AI 腔；',
+    '   - keywords：提取 1～3 个最核心的中文关键词，用英文逗号分隔（如：通威光伏, 光伏组件选型）。',
     '6. 封面图片提示词要求（同时提供中英文）：',
     '   - coverPrompt：纯中文画面描述，记录在清单中便于人工复查；',
-    '   - coverPromptEn：专门用于 FLUX AI 模型的纯英文摄影级生图提示词（60~100 个英文单词）。要求：16:9 宽屏构图、工业商业摄影质感、自然光影、具体贴合本文光伏/储能主题（例如自动化光伏组件产线、工商业屋顶阵列、储能集装箱、逆变器或户外光伏水泵灌溉现场），必须明确强调 "no text, no words, no letters, no watermark"（避免 AI 在画面中生成乱码文字）。',
+    '   - coverPromptEn：专门用于 FLUX AI 模型的纯英文摄影级生图提示词（60～100 个英文单词）。要求：16:9 宽屏构图、工业商业摄影质感、自然光影、具体贴合本文光伏/储能主题（例如自动化光伏组件产线、工商业屋顶阵列、储能集装箱、逆变器或户外光伏水泵灌溉现场），必须明确强调 "no text, no words, no letters, no watermark"（避免 AI 在画面中生成乱码文字）。',
     '',
     '【输出格式要求】',
     '必须且只能返回合法的纯 JSON 对象，不要包含任何 Markdown 代码块包裹标记，也不要有任何额外解释文字。JSON 结构如下：',
@@ -588,7 +593,7 @@ async function main() {
   const imageFrontmatterPath = '/Uploads/images/2026/' + imageFileName;
 
   const escapeYaml = (str) =>
-    String(str || '')
+    normalizeMarkdownTildes(str)
       .replace(/\\/g, '\\\\')
       .replace(/"/g, '\\"')
       .replace(/\r?\n+/g, ' ')
@@ -599,6 +604,7 @@ async function main() {
   );
   const finalSummary = escapeYaml(articleData.summary);
   const finalKeywords = escapeYaml(articleData.keywords || '光伏组件');
+  const cleanBody = normalizeMarkdownTildes(articleData.content).trim();
   const publishDate = getBeijingDateTime();
 
   const markdownContent = [
@@ -614,7 +620,7 @@ async function main() {
     'keywords: "' + finalKeywords + '"',
     '---',
     '',
-    articleData.content.trim(),
+    cleanBody,
     '',
   ].join('\n');
 
@@ -622,7 +628,7 @@ async function main() {
   console.log('博文已保存至: src/content/news/' + mdFileName);
 
   titlesList[targetIndex] = {
-    title: articleData.optimizedTitle || currentTask.title,
+    title: normalizeMarkdownTildes(articleData.optimizedTitle || currentTask.title).trim(),
     slug: slug,
     published: true,
   };

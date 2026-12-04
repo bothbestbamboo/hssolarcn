@@ -7,6 +7,11 @@ on:
   # 支持在 GitHub 网页端手动点击运行测试
   workflow_dispatch:
 
+# 排队锁：防止手动多次触发或与定时任务重叠，避免同时生成同一编号导致冲突
+concurrency:
+  group: auto-post-hssolarcn
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -42,6 +47,6 @@ jobs:
             echo "没有新文件变更，跳过提交"
           else
             git commit -m "chore(blog): auto publish new article with AI cover"
-            git pull --rebase origin main || git pull --rebase origin master
+            git pull --rebase
             git push
           fi
