@@ -14,10 +14,9 @@ const PROMPTS_FILE = path.resolve('scripts/image-prompts.md');
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const DEEPSEEK_API_KEY = (process.env.DEEPSEEK_API_KEY || '').trim();
 
-// Cloudflare Workers AI 配置（免费额度每日 10,000 Neurons）
-const CF_ACCOUNT_ID = (process.env.CF_ACCOUNT_ID || '').trim();
-const CF_API_TOKEN = (process.env.CF_API_TOKEN || '').trim();
-const CF_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+// Gemini 图像生成模型（Nano Banana）
+// 如果你的 API 网关使用不同的模型别名，请只改这一行
+const GEMINI_IMAGE_MODEL = 'gemini-2.5-flash-image';
 
 // 三级文本模型调度配置：
 // 第1顺位：gemini-4-hydrogen（思考等级 HIGH，重试 3 次）
@@ -123,153 +122,107 @@ function parseAndValidateArticleJson(rawText, sourceName) {
   return parsed;
 }
 
-// ================= 3. 自动生图与三级兜底逻辑 =================
+// ================= 3. 自动生图与兜底逻辑 =================
 
-// 生图通道 1（主力）：Cloudflare Workers AI (flux-1-schnell)
-async function generateImageViaCloudflare(promptEn) {
-  if (!CF_ACCOUNT_ID || !CF_API_TOKEN) {
-    throw new Error('未配置 CF_ACCOUNT_ID 或 CF_API_TOKEN，跳过 Cloudflare Workers AI');
+// 生图通道 1（唯一 AI 生图通道）：Gemini 图像生成 (gemini-2.5-flash-image)
+// 返回 { buffer, ext }，ext 为 '.jpg' 或 '.png'，由 API 返回的 mimeType 决定
+async function generateImageViaGemini(promptEn) {
+  if (!GEMINI_API_KEY) {
+    throw new Error('未检测到环境变量 GEMINI_API_KEY，跳过 Gemini 生图');
   }
 
   const url =
-    'https://api.cloudflare.com/client/v4/accounts/' +
-    CF_ACCOUNT_ID +
-    '/ai/run/' +
-    CF_IMAGE_MODEL;
+    'https://generativelanguage.googleapis.com/v1beta/models/' +
+    GEMINI_IMAGE_MODEL +
+    ':generateContent?key=' +
+    GEMINI_API_KEY;
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       console.log(
-        '[自动生图-主力] 调用 Cloudflare Workers AI (' +
-          CF_IMAGE_MODEL +
-          ')（第 ' +
-          attempt +
-          '/2 次）...'
+        '[自动生图-Gemini] 调用 ' + GEMINI_IMAGE_MODEL + '（第 ' + attempt + '/2 次）...'
       );
       const response = await fetchWithTimeout(
         url,
         {
           method: 'POST',
-          headers: {
-            Authorization: 'Bearer ' + CF_API_TOKEN,
-            'Content-Type': 'application/json',
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            prompt: promptEn,
-            steps: 4,
+            contents: [{ parts: [{ text: promptEn }] }],
+            generationConfig: {
+              responseModalities: ['TEXT', 'IMAGE'],
+              imageConfig: { aspectRatio: '16:9' },
+            },
           }),
         },
-        60000
+        120000
       );
 
       if (!response.ok) {
         const errText = await response.text();
-        throw new Error('HTTP ' + response.status + ': ' + errText);
+        throw new Error('HTTP ' + response.status + ': ' + errText.slice(0, 300));
       }
 
-      const contentType = response.headers.get('content-type') || '';
-      let buffer;
+      const data = await response.json();
+      const parts =
+        (data &&
+          data.candidates &&
+          data.candidates[0] &&
+          data.candidates[0].content &&
+          data.candidates[0].content.parts) ||
+        [];
 
-      if (contentType.includes('application/json')) {
-        const data = await response.json();
-        const b64 = data && data.result && data.result.image;
-        if (!b64) {
-          throw new Error(
-            'Cloudflare 返回 JSON 缺少 result.image: ' + JSON.stringify(data).slice(0, 200)
+      for (const part of parts) {
+        if (part.inlineData && part.inlineData.data) {
+          const buffer = Buffer.from(part.inlineData.data, 'base64');
+          if (buffer.length < 5000) {
+            throw new Error(
+              'Gemini 返回图片体积异常过小 (' + buffer.length + ' bytes)'
+            );
+          }
+          const mimeType = part.inlineData.mimeType || 'image/png';
+          const ext =
+            mimeType.indexOf('jpeg') !== -1 || mimeType.indexOf('jpg') !== -1
+              ? '.jpg'
+              : '.png';
+          console.log(
+            '[自动生图-Gemini] 生图成功！大小: ' +
+              (buffer.length / 1024).toFixed(1) +
+              ' KB, 格式: ' +
+              mimeType
           );
+          return { buffer, ext };
         }
-        buffer = Buffer.from(b64, 'base64');
-      } else {
-        buffer = Buffer.from(await response.arrayBuffer());
       }
 
-      if (!buffer || buffer.length < 5000) {
-        throw new Error(
-          'Cloudflare 返回图片体积异常过小 (' + (buffer ? buffer.length : 0) + ' bytes)'
-        );
-      }
-
-      console.log(
-        '[自动生图-主力] Cloudflare Workers AI 生图成功！大小: ' +
-          (buffer.length / 1024).toFixed(1) +
-          ' KB'
-      );
-      return buffer;
+      throw new Error('Gemini 返回内容中未找到 inlineData 图片数据');
     } catch (err) {
-      const msg = err.name === 'AbortError' ? '请求超时（60秒）' : err.message;
-      console.warn('[自动生图-主力] 第 ' + attempt + ' 次失败: ' + msg);
+      const msg = err.name === 'AbortError' ? '请求超时（120秒）' : err.message;
+      console.warn('[自动生图-Gemini] 第 ' + attempt + ' 次失败: ' + msg);
       if (attempt < 2) {
         await sleep(3000);
       }
     }
   }
 
-  throw new Error('Cloudflare Workers AI 连续 2 次生图失败');
+  throw new Error('Gemini 连续 2 次生图失败');
 }
 
-// 生图通道 2（免费兜底）：Pollinations.ai
-async function generateImageViaPollinations(promptEn) {
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try {
-      const seed = Math.floor(Math.random() * 10000000);
-      const url =
-        'https://image.pollinations.ai/prompt/' +
-        encodeURIComponent(promptEn) +
-        '?width=1280&height=720&nologo=true&seed=' +
-        seed;
-      console.log('[自动生图-兜底] 调用 Pollinations.ai（第 ' + attempt + '/2 次）...');
-
-      const response = await fetchWithTimeout(url, { method: 'GET' }, 60000);
-      if (!response.ok) {
-        throw new Error('HTTP ' + response.status);
-      }
-
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.startsWith('image/')) {
-        throw new Error('返回类型不是图片: ' + contentType);
-      }
-
-      const buffer = Buffer.from(await response.arrayBuffer());
-      if (buffer.length < 5000) {
-        throw new Error('Pollinations 返回图片体积异常过小 (' + buffer.length + ' bytes)');
-      }
-
-      console.log(
-        '[自动生图-兜底] Pollinations.ai 生图成功！大小: ' +
-          (buffer.length / 1024).toFixed(1) +
-          ' KB'
-      );
-      return buffer;
-    } catch (err) {
-      const msg = err.name === 'AbortError' ? '请求超时（60秒）' : err.message;
-      console.warn('[自动生图-兜底] 第 ' + attempt + ' 次失败: ' + msg);
-      if (attempt < 2) {
-        await sleep(3000);
-      }
-    }
-  }
-
-  throw new Error('Pollinations.ai 连续 2 次生图失败');
-}
-
-// 生成或准备当前博文封面图（Cloudflare AI -> Pollinations -> 本地占位图保底）
+// 生成或准备当前博文封面图
+// 链路：Gemini -> 本地占位图保底
 async function prepareArticleImageWithAI(slug, coverPromptEn, fallbackTitle) {
   if (!fs.existsSync(IMAGES_DIR)) {
     fs.mkdirSync(IMAGES_DIR, { recursive: true });
   }
 
-  const existingUpperJpg = path.join(IMAGES_DIR, slug + '.JPG');
-  const existingJpg = path.join(IMAGES_DIR, slug + '.jpg');
-
-  if (fs.existsSync(existingUpperJpg) && fs.statSync(existingUpperJpg).size >= 5000) {
-    return { imageFileName: slug + '.JPG', imageSource: '复用已存在图片' };
+  // 复用已存在图片（兼容 .jpg / .JPG / .png，均需 >= 5KB）
+  const reuseCandidates = [slug + '.JPG', slug + '.jpg', slug + '.png'];
+  for (const name of reuseCandidates) {
+    const fullPath = path.join(IMAGES_DIR, name);
+    if (fs.existsSync(fullPath) && fs.statSync(fullPath).size >= 5000) {
+      return { imageFileName: name, imageSource: '复用已存在图片' };
+    }
   }
-  if (fs.existsSync(existingJpg) && fs.statSync(existingJpg).size >= 5000) {
-    return { imageFileName: slug + '.jpg', imageSource: '复用已存在图片' };
-  }
-
-  const targetFileName = slug + '.jpg';
-  const targetPath = path.join(IMAGES_DIR, targetFileName);
 
   const safePromptEn =
     coverPromptEn && coverPromptEn.trim().length > 15
@@ -277,42 +230,40 @@ async function prepareArticleImageWithAI(slug, coverPromptEn, fallbackTitle) {
       : 'Professional wide-angle 16:9 commercial industrial photography of modern monocrystalline solar photovoltaic panels installation under clear blue sky, golden sunlight reflections, ultra-detailed high-tech clean energy power plant, realistic photography, no text, no watermark, topic: ' +
         fallbackTitle;
 
-  // 第 1 顺位：Cloudflare Workers AI
+  // 第 1 顺位：Gemini 图像生成
   try {
-    const imgBuffer = await generateImageViaCloudflare(safePromptEn);
-    fs.writeFileSync(targetPath, imgBuffer);
-    console.log('封面图已保存: public/Uploads/images/2026/' + targetFileName);
+    const { buffer, ext } = await generateImageViaGemini(safePromptEn);
+    const fileName = slug + ext;
+    fs.writeFileSync(path.join(IMAGES_DIR, fileName), buffer);
+    console.log('封面图已保存: public/Uploads/images/2026/' + fileName);
     return {
-      imageFileName: targetFileName,
-      imageSource: 'Cloudflare Workers AI (' + CF_IMAGE_MODEL + ')',
+      imageFileName: fileName,
+      imageSource: 'Gemini (' + GEMINI_IMAGE_MODEL + ')',
     };
-  } catch (cfErr) {
-    console.warn('Cloudflare 生图未成功（' + cfErr.message + '），尝试切换 Pollinations.ai...');
+  } catch (geminiErr) {
+    console.warn(
+      'Gemini 生图未成功（' + geminiErr.message + '），回退至本地占位图保底...'
+    );
   }
 
-  // 第 2 顺位：Pollinations.ai
-  try {
-    const imgBuffer = await generateImageViaPollinations(safePromptEn);
-    fs.writeFileSync(targetPath, imgBuffer);
-    console.log('封面图已保存: public/Uploads/images/2026/' + targetFileName);
-    return { imageFileName: targetFileName, imageSource: 'Pollinations.ai（自动兜底）' };
-  } catch (pollErr) {
-    console.warn('Pollinations.ai 生图未成功（' + pollErr.message + '），回退至本地占位图保底...');
-  }
-
-  // 第 3 顺位：本地占位图保底（确保发文不中断）
+  // 第 2 顺位：本地占位图保底（确保发文不中断）
+  const fileName = slug + '.jpg';
+  const targetPath = path.join(IMAGES_DIR, fileName);
   const placeholder = findPlaceholderImage();
   if (placeholder) {
     fs.copyFileSync(placeholder.fullPath, targetPath);
     const now = new Date();
     fs.utimesSync(targetPath, now, now);
-    console.log('已复制占位图至: public/Uploads/images/2026/' + targetFileName);
-    return { imageFileName: targetFileName, imageSource: '占位图保底（需后续检查）' };
+    console.log('已复制占位图至: public/Uploads/images/2026/' + fileName);
+    return { imageFileName: fileName, imageSource: '占位图保底（需后续检查）' };
   }
 
   fs.writeFileSync(targetPath, '');
-  console.warn('警告：未找到 placeholder.jpg，已创建空占位文件 ' + targetFileName);
-  return { imageFileName: targetFileName, imageSource: '空占位文件（未找到 placeholder.jpg）' };
+  console.warn('警告：未找到 placeholder.jpg，已创建空占位文件 ' + fileName);
+  return {
+    imageFileName: fileName,
+    imageSource: '空占位文件（未找到 placeholder.jpg）',
+  };
 }
 
 // ================= 4. 提示词构造函数 =================
@@ -584,7 +535,7 @@ async function main() {
 
   const { articleData, usedTextModel } = textResult;
 
-  // 2. 自动生图（Cloudflare Workers AI -> Pollinations.ai -> 本地占位图）
+  // 2. 自动生图（Gemini -> 本地占位图）
   const { imageFileName, imageSource } = await prepareArticleImageWithAI(
     slug,
     articleData.coverPromptEn,
