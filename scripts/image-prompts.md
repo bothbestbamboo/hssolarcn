@@ -19,3 +19,15 @@
   > Wide-angle 16:9 commercial industrial photography of a technician's gloved hands crimping an MC4 solar connector onto a black photovoltaic cable on a sunlit commercial rooftop, aluminum crimping tool and milliohm meter resting on a module frame, rows of monocrystalline panels and mounting rails softly blurred behind, warm afternoon side light, shallow depth of field, sharp focus on the connector body, photorealistic, 8k, no text, no words, no letters, no watermark.
 
 ---
+
+### news-86 | N型光伏组件工厂盘点：中国主流厂商技术路线与B2B采购验厂指南
+- **生成时间**：2026-12-05 22:32:53（文本模型：`gemini-4-hydrogen`）
+- **配图来源**：`占位图保底（需后续检查）`
+- **对应博文**：`src/content/news/news-86.md`
+- **图片路径**：`public/Uploads/images/2026/news-86.jpg`
+- **中文画面描述**：
+  > 16:9宽屏工业商业摄影，中国现代化N型光伏组件智能制造工厂内部洁净车间，全自动机械臂正在精准抓取并层压深蓝色高效率N型单晶硅双玻太阳能光伏板，产线配备高清光学检测设备，柔和自然采光与工厂冷色调照明结合，金属质感与玻璃反光细腻真实，画面无任何文字与水印。
+- **英文生图提示词（FLUX）**：
+  > Wide-angle 16:9 commercial industrial photography inside a modern automated N-type solar photovoltaic module manufacturing cleanroom in China, robotic arms precisely aligning dark blue high-efficiency monocrystalline bifacial solar panels on an assembly line, soft natural daylight streaming through high factory windows blended with crisp industrial lighting, gleaming tempered glass and metallic textures, ultra-sharp focus, photorealistic, 8k resolution, no text, no words, no letters, no watermark.
+
+---
