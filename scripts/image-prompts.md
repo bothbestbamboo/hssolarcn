@@ -31,3 +31,15 @@
   > Wide-angle 16:9 commercial industrial photography inside a modern automated N-type solar photovoltaic module manufacturing cleanroom in China, robotic arms precisely aligning dark blue high-efficiency monocrystalline bifacial solar panels on an assembly line, soft natural daylight streaming through high factory windows blended with crisp industrial lighting, gleaming tempered glass and metallic textures, ultra-sharp focus, photorealistic, 8k resolution, no text, no words, no letters, no watermark.
 
 ---
+
+### news-87 | 太阳能光伏车棚建造指南：结构类型、防水设计与全周期成本收益分析
+- **生成时间**：2026-12-06 22:36:06（文本模型：`gemini-4-hydrogen`）
+- **配图来源**：`占位图保底（需后续检查）`
+- **对应博文**：`src/content/news/news-87.md`
+- **图片路径**：`public/Uploads/images/2026/news-87.jpg`
+- **中文画面描述**：
+  > 16:9宽屏工业商业摄影画面，阳光明媚的现代化工业园区户外停车场，成排整齐的深色铝合金与热镀锌钢结构太阳能光伏车棚，棚顶铺设深蓝色N型双面单晶硅光伏组件，车棚下方停放着几辆正在通过直流快充桩充电的新能源电动汽车，地面有清晰的沥青车位标线与光伏板投下的几何光影，远处可见现代化厂房建筑与白色储能集装箱，自然日光，高清晰度，专业建筑与新能源摄影风格。
+- **英文生图提示词（FLUX）**：
+  > Wide-angle 16:9 commercial industrial photography of a modern outdoor commercial parking lot featuring sleek cantilevered solar PV carports. Neat rows of dark-framed monocrystalline bifacial solar panels form the waterproof canopy, casting crisp geometric shadows over electric vehicles parked beside sleek DC fast charging stations. Clean asphalt pavement, modern industrial factory buildings and a white battery energy storage container visible in the background, bright natural daylight, crisp architectural lines, photorealistic, sharp focus, 8k, no text, no words, no letters, no watermark
+
+---
