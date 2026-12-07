@@ -43,3 +43,15 @@
   > Wide-angle 16:9 commercial industrial photography of a modern outdoor commercial parking lot featuring sleek cantilevered solar PV carports. Neat rows of dark-framed monocrystalline bifacial solar panels form the waterproof canopy, casting crisp geometric shadows over electric vehicles parked beside sleek DC fast charging stations. Clean asphalt pavement, modern industrial factory buildings and a white battery energy storage container visible in the background, bright natural daylight, crisp architectural lines, photorealistic, sharp focus, 8k, no text, no words, no letters, no watermark
 
 ---
+
+### news-88 | 屋顶光伏电站安装要点：现场勘测、支架固定与施工规范（家庭户用篇）
+- **生成时间**：2026-12-08 01:16:59（文本模型：`deepseek-flash`）
+- **配图来源**：`占位图保底（需后续检查）`
+- **对应博文**：`src/content/news/news-88.md`
+- **图片路径**：`public/Uploads/images/2026/news-88.jpg`
+- **中文画面描述**：
+  > 16:9 宽屏航拍视角，中国南方乡镇自建住宅屋顶光伏电站，混凝土屋面铺设整齐的深蓝色 N 型双面组件阵列，热镀锌支架与防水节点清晰可见，两名佩戴双钩安全带的安装工正在进行组件压块紧固与直流线缆整理，屋面边缘有女儿墙与排水天沟，远处青山稻田与村庄，午后自然侧光，工业商业摄影质感，画面干净无文字。
+- **英文生图提示词（FLUX）**：
+  > Wide-angle 16:9 aerial commercial industrial photography of a rural Chinese house rooftop solar array, neat rows of dark blue bifacial N-type PV modules on a concrete roof, hot-dip galvanized mounting rails and waterproofed anchor points clearly visible, two installers in safety harnesses tightening mid-clamps and routing DC cables, parapet wall and drainage gutter at the roof edge, distant green hills and rice fields, warm afternoon side light, sharp focus, photorealistic, 8k, no text, no words, no letters, no watermark
+
+---
