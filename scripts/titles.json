@@ -55,9 +55,10 @@
     "published": true
   },
   {
-    "title": "知名光伏逆变器制造商类型解析：组串式、微型与储能厂家对比",
-    "slug": "",
-    "published": false
+    "title": "光伏逆变器制造商类型对比：组串式、微型与储能厂家核心差异与选型指南",
+    "slug": "news-94",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "光伏直流断路器与交流断路器区别：灭弧原理、参数选型与接线",
