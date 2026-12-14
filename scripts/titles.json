@@ -61,9 +61,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "光伏直流断路器与交流断路器区别：灭弧原理、参数选型与接线",
-    "slug": "",
-    "published": false
+    "title": "光伏直流断路器与交流断路器区别：灭弧原理、参数选型与接线规范全解析",
+    "slug": "news-95",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "离网光伏组件怎么选？电压规格匹配、耐候标准与常见应用场景",
