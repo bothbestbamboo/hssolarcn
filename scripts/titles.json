@@ -67,9 +67,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "离网光伏组件怎么选？电压规格匹配、耐候标准与常见应用场景",
-    "slug": "",
-    "published": false
+    "title": "离网光伏组件选型指南：电压规格匹配、耐候标准与典型应用场景解析",
+    "slug": "news-96",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "光储充一体化充电桩指南：绿电直充原理与家庭工商业选型要点",

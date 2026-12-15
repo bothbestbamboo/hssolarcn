@@ -38,3 +38,15 @@
   > Wide-angle 16:9 commercial industrial photography of precision photovoltaic DC molded case circuit breakers and AC circuit breakers mounted side by side on clean metal DIN rails inside an open modern solar electrical distribution cabinet, neatly routed red and black solar DC cables and braided copper busbars, shallow depth of field revealing rows of sleek dark blue monocrystalline solar panels under a clear bright sky in the background, crisp studio and natural lighting, ultra-sharp metallic textures, photorealistic, high engineering aesthetic, 8k resolution, no text, no words, no letters, no watermark.
 
 ---
+
+### news-96 | 离网光伏组件选型指南：电压规格匹配、耐候标准与典型应用场景解析
+- **生成时间**：2026-12-16 01:26:15（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-96.md`
+- **图片路径**：`public/Uploads/images/2026/news-96.jpg`
+- **中文画面描述**：
+  > 16:9商业工业摄影画面，清晨阳光照射在高原牧区与海岛哨所风格的离网光伏发电阵列上，深蓝色N型TOPCon单晶硅光伏组件表面质感清晰，铝合金边框与防腐蚀支架稳固安装，远景为连绵山脉与海岸线，背景配有户外一体化储能控制柜，光线通透、画质锐利，无任何文字与水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of off-grid monocrystalline N-type TOPCon solar panels mounted on rugged galvanized steel racks in a remote coastal mountain outpost during golden hour, crisp anti-reflective dark blue photovoltaic cells, weatherproof outdoor battery storage cabinet in the background, clear blue sky, sharp focus, natural sunlight, photorealistic, high detail, 8k resolution, no text, no words, no letters, no watermark
+
+---
