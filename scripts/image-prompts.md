@@ -50,3 +50,15 @@
   > Wide-angle 16:9 commercial industrial photography of off-grid monocrystalline N-type TOPCon solar panels mounted on rugged galvanized steel racks in a remote coastal mountain outpost during golden hour, crisp anti-reflective dark blue photovoltaic cells, weatherproof outdoor battery storage cabinet in the background, clear blue sky, sharp focus, natural sunlight, photorealistic, high detail, 8k resolution, no text, no words, no letters, no watermark
 
 ---
+
+### news-97 | 光储充一体化充电桩选型指南：绿电直充原理与家庭工商业配置全解析
+- **生成时间**：2026-12-17 01:26:41（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-97.md`
+- **图片路径**：`public/Uploads/images/2026/news-97.jpg`
+- **中文画面描述**：
+  > 16:9比例商业工业实拍风格，阳光明媚的现代化智慧园区停车场，整齐排列着由高效N型双面双玻太阳能光伏板搭建的光伏车棚，车棚下方停放着正在使用液冷直流快充桩充电的新能源电动汽车，旁边配置有模块化白色户外储能一体柜，光影通透自然，体现绿色低碳能源科技感，画面无任何文字和水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of a modern solar-storage-charging station in a sunlit eco-industrial park. Sleek bifacial monocrystalline solar panel canopies shelter rows of electric vehicles plugged into contemporary white and dark-grey DC fast charging piles, with modular outdoor battery energy storage cabinets neatly aligned beside the carport. Natural golden hour sunlight reflects off the photovoltaic glass modules and clean asphalt pavement, ultra-detailed architectural engineering aesthetic, crisp focus, photorealistic, 8k resolution, no text, no words, no letters, no watermark.
+
+---
