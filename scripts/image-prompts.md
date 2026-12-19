@@ -62,3 +62,15 @@
   > Wide-angle 16:9 commercial industrial photography of a modern solar-storage-charging station in a sunlit eco-industrial park. Sleek bifacial monocrystalline solar panel canopies shelter rows of electric vehicles plugged into contemporary white and dark-grey DC fast charging piles, with modular outdoor battery energy storage cabinets neatly aligned beside the carport. Natural golden hour sunlight reflects off the photovoltaic glass modules and clean asphalt pavement, ultra-detailed architectural engineering aesthetic, crisp focus, photorealistic, 8k resolution, no text, no words, no letters, no watermark.
 
 ---
+
+### news-98 | 光伏电站年度维护保养清单：四季巡检项目与发电异常自查标准
+- **生成时间**：2026-12-19 09:31:27（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-98.md`
+- **图片路径**：`public/Uploads/images/2026/news-98.jpg`
+- **中文画面描述**：
+  > 16:9宽幅商业工业摄影画面：晴朗蓝天下整齐排列的深蓝色高效N型TOPCon双玻光伏电站阵列向远方延伸，画面前景右侧一名身穿深蓝色工装、佩戴白色安全帽与反光背心的光伏运维工程师手持红外热像仪正在检测太阳能板表面温度与接线状态，阳光洒在玻璃面板上呈现细腻的冷蓝色金属光泽与天空倒影，中景可见现代化的组串式逆变器箱体与规范化桥架走线，整体色调以科技蓝与纯净天蓝为主，景深自然，光线通透，画面无任何文字、字母或水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of a modern N-type TOPCon bifacial solar power plant under a clear blue sky, neat rows of deep blue glass photovoltaic panels extending across the frame with crisp sunlight reflections. In the foreground, a solar maintenance engineer in a white hard hat and high-visibility vest inspects a panel array using a handheld thermal imaging camera. String inverters and galvanized steel mounting structures sit cleanly behind. Natural daylight, sharp depth of field, photorealistic textures, no text, no words, no letters, no watermark.
+
+---

@@ -79,9 +79,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "光伏电站年度维护保养清单：季节性巡检项目与发电异常自查",
-    "slug": "",
-    "published": false
+    "title": "光伏电站年度维护保养清单：四季巡检项目与发电异常自查标准",
+    "slug": "news-98",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "异质结HJT光伏组件深度指南：低衰减特点、双面率与适用项目",
