@@ -85,9 +85,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "异质结HJT光伏组件深度指南：低衰减特点、双面率与适用项目",
-    "slug": "",
-    "published": false
+    "title": "异质结HJT光伏组件：低衰减、双面率与适用项目深度解析",
+    "slug": "news-99",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "光伏直流汇流箱与浪涌保护器SPD指南：防雷配置与日常巡检",

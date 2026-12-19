@@ -74,3 +74,15 @@
   > Wide-angle 16:9 commercial industrial photography of a modern N-type TOPCon bifacial solar power plant under a clear blue sky, neat rows of deep blue glass photovoltaic panels extending across the frame with crisp sunlight reflections. In the foreground, a solar maintenance engineer in a white hard hat and high-visibility vest inspects a panel array using a handheld thermal imaging camera. String inverters and galvanized steel mounting structures sit cleanly behind. Natural daylight, sharp depth of field, photorealistic textures, no text, no words, no letters, no watermark.
 
 ---
+
+### news-99 | 异质结HJT光伏组件：低衰减、双面率与适用项目深度解析
+- **生成时间**：2026-12-20 01:28:27（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-99.md`
+- **图片路径**：`public/Uploads/images/2026/news-99.jpg`
+- **中文画面描述**：
+  > 16:9宽画幅商业工业摄影：一座位于高反射率浅色砂石戈壁与远处雪山背景交汇处的大型地面光伏电站，清晨斜射阳光洒在整齐排列的异质结HJT双玻双面光伏组件阵列上。低角度广角构图展现组件纤薄深蓝色无主栅玻璃边缘、整齐的银灰色热镀锌跟踪支架结构，以及高反照率浅色地表将柔和光线反射至组件背面的通透质感。远处天空澄澈呈淡青色，画面层次丰富、细节锐利，真实写实光影，干净无任何文字、字母、标志与水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of a utility-scale solar power plant featuring neat rows of bifacial HJT double-glass photovoltaic modules mounted on elevated tracking racks over bright, high-albedo light gravel terrain with distant snow-capped mountains. Crisp golden morning sunlight casts dark-blue specular reflections across the sleek gridless glass panels while subtle bounced light illuminates the transparent rear glass edges. Deep atmospheric perspective, sharp engineering details, natural color grading, ultra-realistic DSLR shot, faint horizon haze, clean composition with no text, no words, no letters, no watermark.
+
+---
