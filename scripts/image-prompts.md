@@ -86,3 +86,15 @@
   > Wide-angle 16:9 commercial industrial photography of a utility-scale solar power plant featuring neat rows of bifacial HJT double-glass photovoltaic modules mounted on elevated tracking racks over bright, high-albedo light gravel terrain with distant snow-capped mountains. Crisp golden morning sunlight casts dark-blue specular reflections across the sleek gridless glass panels while subtle bounced light illuminates the transparent rear glass edges. Deep atmospheric perspective, sharp engineering details, natural color grading, ultra-realistic DSLR shot, faint horizon haze, clean composition with no text, no words, no letters, no watermark.
 
 ---
+
+### news-100 | 光伏直流汇流箱与浪涌保护器SPD选型防雷及巡检指南
+- **生成时间**：2026-12-21 01:27:24（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-100.md`
+- **图片路径**：`public/Uploads/images/2026/news-100.jpg`
+- **中文画面描述**：
+  > 16:9横幅工业级实景摄影画面：阳光明媚的大型地面集中式光伏电站阵列旁，一台打开防雨箱门的光伏直流汇流箱特写，内部排列整齐的直流熔断器底座、重型直流隔离开关、带有绿色正常状态指示窗口的三模块Y型直流浪涌保护器SPD以及规范捆扎的红黑光伏电缆与黄绿接地铜缆；背景为成排延伸的深蓝色N型TOPCon双面光伏板组件与湛蓝晴空，机身呈现金属拉丝与工程喷塑质感，采用微距景深突出电气内部精密结构，无任何文字、字母或水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of an open weatherproof outdoor photovoltaic DC combiner box mounted beside utility-scale bifacial N-type TOPCon solar panel arrays under bright clear daylight. Crisp close-up interior reveals neatly arranged gPV fuse holders, a heavy-duty DC load-break switch, a three-pole Y-configuration surge protective device with green status windows, cleanly routed red and black DC cables, and braided yellow-green grounding wires. Sharp metallic textures, soft background bokeh of solar rows, natural sunlight, photorealistic, shot on 35mm lens, no text, no words, no letters, no watermark.
+
+---

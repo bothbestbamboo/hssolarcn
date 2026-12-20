@@ -91,9 +91,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "光伏直流汇流箱与浪涌保护器SPD指南：防雷配置与日常巡检",
-    "slug": "",
-    "published": false
+    "title": "光伏直流汇流箱与浪涌保护器SPD选型防雷及巡检指南",
+    "slug": "news-100",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "太阳能能源监测器怎么选？实时发电数据采集与智能监控方案",
