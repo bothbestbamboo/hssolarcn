@@ -97,9 +97,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "太阳能能源监测器怎么选？实时发电数据采集与智能监控方案",
-    "slug": "",
-    "published": false
+    "title": "太阳能能源监测器选型指南：实时发电数据采集与智能监控方案",
+    "slug": "news-101",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "储能锂电池源头工厂筛选指南：电芯自研厂与PACK厂考察要点",

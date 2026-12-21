@@ -98,3 +98,15 @@
   > Wide-angle 16:9 commercial industrial photography of an open weatherproof outdoor photovoltaic DC combiner box mounted beside utility-scale bifacial N-type TOPCon solar panel arrays under bright clear daylight. Crisp close-up interior reveals neatly arranged gPV fuse holders, a heavy-duty DC load-break switch, a three-pole Y-configuration surge protective device with green status windows, cleanly routed red and black DC cables, and braided yellow-green grounding wires. Sharp metallic textures, soft background bokeh of solar rows, natural sunlight, photorealistic, shot on 35mm lens, no text, no words, no letters, no watermark.
 
 ---
+
+### news-101 | 太阳能能源监测器选型指南：实时发电数据采集与智能监控方案
+- **生成时间**：2026-12-22 01:27:32（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-101.md`
+- **图片路径**：`public/Uploads/images/2026/news-101.jpg`
+- **中文画面描述**：
+  > 16:9宽幅商业工业摄影风格：晴朗午后阳光下的现代光伏电站，前景左侧整齐排列深蓝色N型TOPCon双面光伏板与铝合金支架，阵列旁立有一台浅灰色IP65防水工业级太阳能能源监测与数据采集电控箱，配有不锈钢锁扣、密封防水接头及规整的金属穿管通信线缆连接至组串式逆变器，箱门闭合且表面光洁无标识；阳光在玻璃表面形成柔和反光，景深自然，金属与玻璃质感清晰，高写实商业摄影品质，无任何文字、字母、水印或标志。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of a modern solar photovoltaic power station under crisp afternoon sunlight. In the foreground, neat rows of dark-blue bifacial solar panels rest on aluminum racking. Beside the array stands a matte-gray weatherproof solar energy monitoring and data acquisition enclosure featuring steel latches, sealed waterproof cable glands, and neatly routed conduits connected to string inverters. Soft sunlight highlights crisp glass reflections and brushed metal textures, natural depth of field, sharp architectural lines, photorealistic, HDR, no text, no words, no letters, no watermark.
+
+---
