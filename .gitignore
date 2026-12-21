@@ -7,3 +7,6 @@ dist/
 .DS_Store
 Thumbs.db
 old-site/
+scripts/titles.bak.json
+scripts/titles-preview.json
+scripts/auto-titles.log
