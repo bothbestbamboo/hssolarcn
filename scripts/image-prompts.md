@@ -110,3 +110,15 @@
   > Wide-angle 16:9 commercial industrial photography of a modern solar photovoltaic power station under crisp afternoon sunlight. In the foreground, neat rows of dark-blue bifacial solar panels rest on aluminum racking. Beside the array stands a matte-gray weatherproof solar energy monitoring and data acquisition enclosure featuring steel latches, sealed waterproof cable glands, and neatly routed conduits connected to string inverters. Soft sunlight highlights crisp glass reflections and brushed metal textures, natural depth of field, sharp architectural lines, photorealistic, HDR, no text, no words, no letters, no watermark.
 
 ---
+
+### news-102 | 储能锂电池源头工厂筛选指南：电芯自研厂与PACK厂核心考察要点
+- **生成时间**：2026-12-23 01:27:22（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-102.md`
+- **图片路径**：`public/Uploads/images/2026/news-102.jpg`
+- **中文画面描述**：
+  > 16:9宽幅工业商业摄影画面，呈现现代化储能锂电池洁净制造车间实景：前景为排列整齐的方形磷酸铁锂电芯与银白色液冷模组，中景为自动化机械臂正在精密激光焊接线上进行PACK成组作业，背景可见通透整洁的无尘厂房结构与冷蓝色科技光影反射，整体构图对称严谨、质感写实，光线明亮通透，展现高端新能源装备制造实力，画面纯净无文字、无logo、无水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography inside a modern lithium battery energy storage manufacturing facility, showcasing automated robotic arms assembling sleek metallic battery PACK modules along a spotless cleanroom production line beside neat rows of prismatic LFP battery cells. Cool daylight industrial lighting blends with crisp sky-blue ambient accents and stainless steel reflections, highlighting precision laser welding stations and clean engineering symmetry. Captured on a full-frame camera with sharp depth of field, ultra-realistic industrial textures, photorealistic editorial quality, high dynamic range, no text, no words, no letters, no watermark.
+
+---
