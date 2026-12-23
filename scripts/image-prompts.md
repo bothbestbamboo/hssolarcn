@@ -122,3 +122,15 @@
   > Wide-angle 16:9 commercial industrial photography inside a modern lithium battery energy storage manufacturing facility, showcasing automated robotic arms assembling sleek metallic battery PACK modules along a spotless cleanroom production line beside neat rows of prismatic LFP battery cells. Cool daylight industrial lighting blends with crisp sky-blue ambient accents and stainless steel reflections, highlighting precision laser welding stations and clean engineering symmetry. Captured on a full-frame camera with sharp depth of field, ultra-realistic industrial textures, photorealistic editorial quality, high dynamic range, no text, no words, no letters, no watermark.
 
 ---
+
+### news-103 | 太阳能电池板怎么清洗不伤板：清洁时段、水质标准与避坑指南
+- **生成时间**：2026-12-24 01:27:25（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-103.md`
+- **图片路径**：`public/Uploads/images/2026/news-103.jpg`
+- **中文画面描述**：
+  > 16:9比例写实商业工业摄影：清晨日出时分的现代化大型光伏电站阵列，深蓝与藏青色调的N型TOPCon单晶双玻太阳能电池板整齐铺设，金黄色晨曦低角度斜射过潮湿反光的面板表面；一名佩戴白色安全帽、身着深蓝工装的运维工程师正操作便携式低压软毛滚刷清洗杆，细腻的水雾均匀淋洗组件表面，晶莹水珠顺倾角滑落，背景是通透的淡蓝色晨空与远山轮廓，画面干净专业、景深层次分明，无任何文字、水印或标志。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of a utility-scale solar power plant at early sunrise, featuring rows of deep navy N-type TOPCon solar panels under warm golden morning light. A technician wearing a white hard hat and dark blue uniform cleans the glass with a telescopic soft bristle brush and fine low-pressure water mist, clear droplets sliding down the angled surface. Crisp sky, distant hills, photorealistic industrial lighting, sharp glass reflections, natural depth of field, no text, no words, no letters, no watermark.
+
+---
