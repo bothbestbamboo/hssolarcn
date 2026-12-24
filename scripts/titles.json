@@ -121,9 +121,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "光伏逆变器常见故障排查指南：电网过压与绝缘阻抗低原因解析",
-    "slug": "",
-    "published": false
+    "title": "光伏逆变器故障排查指南：电网过压与绝缘阻抗低原因解析与解决方案",
+    "slug": "news-105",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "光伏直流熔断器选型指南：额定电流计算、过载保护与更换规范",

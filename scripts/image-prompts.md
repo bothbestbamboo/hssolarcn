@@ -146,3 +146,15 @@
   > Wide-angle 16:9 commercial industrial photography of sleek white and metallic string solar inverters neatly mounted on a steel rack beneath rows of modern dark blue N-type TOPCon bifacial photovoltaic panels at a clean utility-scale solar power plant. Crisp morning golden hour sunlight casting sharp geometric shadows, neat industrial armored DC cabling, blue sky with wispy clouds in the background, shot on professional full-frame DSLR camera with 24mm lens, sharp focus, high dynamic range, ultra-detailed metallic textures, photorealistic, no text, no words, no letters, no watermark.
 
 ---
+
+### news-105 | 光伏逆变器故障排查指南：电网过压与绝缘阻抗低原因解析与解决方案
+- **生成时间**：2026-12-25 07:39:28（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-105.md`
+- **图片路径**：`public/Uploads/images/2026/news-105.jpg`
+- **中文画面描述**：
+  > 16:9宽屏工业级商业摄影画面，金色夕阳下的大型工商业光伏电站现场，前景展示壁挂式组串型光伏逆变器与整齐走线的直流穿线管，旁侧延伸出成排熠熠生辉的单晶双面光伏板。一名佩戴安全帽与反光背心的专业光伏工程师手持数字绝缘电阻测试仪，在打开的直流汇流箱旁专注检测电气接头。画面锐利、金属与玻璃质感逼真、自然光影富有层次，无任何文字、字母或水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of a utility-scale solar power plant at golden hour, focusing on a sleek wall-mounted string inverter and neat DC conduit cables beside rows of gleaming monocrystalline bifacial solar panels. A professional solar engineer in a crisp hard hat and safety vest holds a digital insulation resistance tester near an open combiner box, inspecting electrical connections. Sharp focus, crisp metallic textures, natural dramatic sunlight, deep blue sky, ultra-detailed photorealistic 8k architectural lens aesthetic, shallow depth of field, no text, no words, no letters, no watermark.
+
+---
