@@ -115,9 +115,10 @@
     "model": "gemini-web-account"
   },
   {
-    "title": "并网光伏逆变器选型全攻略：容配比核算、MPPT路数与并网要求",
-    "slug": "",
-    "published": false
+    "title": "并网光伏逆变器选型全攻略：容配比核算、MPPT路数与并网标准",
+    "slug": "news-104",
+    "published": true,
+    "model": "gemini-web-account"
   },
   {
     "title": "光伏逆变器常见故障排查指南：电网过压与绝缘阻抗低原因解析",

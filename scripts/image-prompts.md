@@ -134,3 +134,15 @@
   > Wide-angle 16:9 commercial industrial photography of a utility-scale solar power plant at early sunrise, featuring rows of deep navy N-type TOPCon solar panels under warm golden morning light. A technician wearing a white hard hat and dark blue uniform cleans the glass with a telescopic soft bristle brush and fine low-pressure water mist, clear droplets sliding down the angled surface. Crisp sky, distant hills, photorealistic industrial lighting, sharp glass reflections, natural depth of field, no text, no words, no letters, no watermark.
 
 ---
+
+### news-104 | 并网光伏逆变器选型全攻略：容配比核算、MPPT路数与并网标准
+- **生成时间**：2026-12-25 01:38:56（文本模型：`gemini-web-account`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-104.md`
+- **图片路径**：`public/Uploads/images/2026/news-104.jpg`
+- **中文画面描述**：
+  > 16:9宽屏工业商业摄影画面，阳光明媚的现代化大型光伏电站现场，金属支架上整齐安装着白色与银灰色工业级组串式并网光伏逆变器，后方是成排深蓝色高效N型TOPCon双面光伏板阵列，规范走线的直流铠装线缆与汇流管路清晰可见，清晨金色侧逆光勾勒出精细金属质感，背景为通透蓝天与淡薄云层，无任何文字与水印。
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of sleek white and metallic string solar inverters neatly mounted on a steel rack beneath rows of modern dark blue N-type TOPCon bifacial photovoltaic panels at a clean utility-scale solar power plant. Crisp morning golden hour sunlight casting sharp geometric shadows, neat industrial armored DC cabling, blue sky with wispy clouds in the background, shot on professional full-frame DSLR camera with 24mm lens, sharp focus, high dynamic range, ultra-detailed metallic textures, photorealistic, no text, no words, no letters, no watermark.
+
+---
