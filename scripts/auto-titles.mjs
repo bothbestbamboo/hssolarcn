@@ -4,12 +4,13 @@ import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 // ===== 核心配置（按需调整）=====
-const LOW_WATERMARK = 15;            // 待发布少于 15 条时触发补货
-const TARGET_ADD_COUNT = 5;          // 每次目标补充 5 条
-const CANDIDATE_COUNT = 12;          // 每轮让 Gemini 生成候选数
-const MAX_GENERATION_ROUNDS = 2;     // 最多补跑几轮
-const ENABLE_SEMANTIC_REVIEW = true; // 开启二次语义查重复核
-const AUTO_GIT_SYNC = true;          // 正式运行时自动 pull / commit / push
+const LOW_WATERMARK = 15;              // 待发布少于 15 条时触发补货
+const TARGET_ADD_COUNT = 5;            // 每次目标补充 5 条
+const CANDIDATE_COUNT = 12;            // 每轮让 Gemini 生成候选数
+const MAX_GENERATION_ROUNDS = 2;       // 最多补跑几轮
+const MAX_PROMPT_EXISTING_TITLES = 120;// 发给 Gemini 的历史标题上限（本地查重仍覆盖 100% 全量）
+const ENABLE_SEMANTIC_REVIEW = true;   // 开启二次语义查重复核
+const AUTO_GIT_SYNC = true;            // 正式运行时自动 pull / commit / push
 const START_AFTER_ID = 78;
 const GEMINI_CLIENT_URL = 'file:///D:/gemini-auto-polish/gemini-web-client.mjs';
 // ===============================
@@ -123,7 +124,6 @@ function tokenize(str) {
 
   const tokens = new Set();
 
-  // 1) 提取英文/数字连续词（排除纯年份如 2026）
   const asciiMatches = text.match(/[a-z0-9]+/g) || [];
   for (const w of asciiMatches) {
     if (w.length < 2 || STOP_TOKENS.has(w)) continue;
@@ -131,7 +131,6 @@ function tokenize(str) {
     tokens.add(w);
   }
 
-  // 2) 中文按常见单字虚词切段后做 2-gram
   const zhOnly = text
     .replace(/[^\u4e00-\u9fa5]+/g, ' ')
     .replace(/[的与和及或是在了对把被给让着了吗呢啊吧呀]/g, ' ');
@@ -166,7 +165,9 @@ function scanExistingTitles(titlesList) {
   let maxId = START_AFTER_ID;
 
   if (fs.existsSync(NEWS_DIR)) {
-    const files = fs.readdirSync(NEWS_DIR).filter((f) => /\.(md|mdx)$/i.test(f));
+    const files = fs
+      .readdirSync(NEWS_DIR)
+      .filter((f) => /\.(md|mdx)$/i.test(f) && !/^index\.(md|mdx)$/i.test(f));
     for (const file of files) {
       const slug = file.replace(/\.(md|mdx)$/i, '');
       const m = slug.match(/^news-(\d+)$/i);
@@ -180,17 +181,20 @@ function scanExistingTitles(titlesList) {
   }
 
   let pendingCount = 0;
+  const pendingTitles = [];
   titlesList.forEach((row, idx) => {
     const pending = isTaskPending(row);
-    if (pending) pendingCount++;
-
     const rowSlug = String(row.slug || '').trim();
     const sm = rowSlug.match(/^news-(\d+)$/i);
     if (sm) maxId = Math.max(maxId, parseInt(sm[1], 10));
 
     const rowTitle = String(row.title || row.topicHint || row.topic || '').trim();
-    const existing = rowSlug ? byKey.get(rowSlug) : null;
+    if (pending) {
+      pendingCount++;
+      if (rowTitle) pendingTitles.push(rowTitle);
+    }
 
+    const existing = rowSlug ? byKey.get(rowSlug) : null;
     if (existing) {
       if (rowTitle && rowTitle !== existing.finalTitle) existing.plannedTitle = rowTitle;
       existing.published = !pending;
@@ -214,9 +218,28 @@ function scanExistingTitles(titlesList) {
   return {
     entries: Array.from(byKey.values()),
     dedupTitles: Array.from(dedupSet),
+    pendingTitles,
     pendingCount,
     nextSlug: `news-${maxId + 1}`,
   };
+}
+
+function selectTitlesForPrompt(rollingTitles, priorityTitles, maxCount) {
+  if (rollingTitles.length <= maxCount) return rollingTitles;
+
+  const picked = [];
+  const seen = new Set();
+  const add = (t) => {
+    if (!t || seen.has(t) || picked.length >= maxCount) return;
+    seen.add(t);
+    picked.push(t);
+  };
+
+  for (const t of priorityTitles) add(t);
+  for (let i = rollingTitles.length - 1; i >= 0 && picked.length < maxCount; i--) {
+    add(rollingTitles[i]);
+  }
+  return picked;
 }
 
 function saveExistingSnapshot(scanResult) {
@@ -257,20 +280,29 @@ function loadDirections() {
   }
 }
 
-function buildGenerationPrompt({ template, dedupTitles, coveredBrands, activeDirection, candidateCount, targetCount }) {
+function buildGenerationPrompt({ template, promptTitles, coveredBrands, activeDirection, candidateCount, targetCount }) {
   const extraDirection = activeDirection
-    ? `请优先围绕以下新选题方向规划（如该方向不足以撑起全部候选，可少量结合 A–E 分类拉开差异）：\n- 方向内容：${activeDirection.direction}`
-    : '本次无额外指定方向，请严格按照下方 A–E 分类交错均衡规划差异化新选题。';
+    ? `优先围绕以下新选题方向规划（如该方向不足以撑起全部候选，可少量结合 A–E 分类拉开差异）：\n- 方向内容：${activeDirection.direction}`
+    : '无额外指定方向，请按下方 A–E 分类交错均衡规划差异化新选题。';
 
   return template
     .replaceAll('{{CANDIDATE_COUNT}}', String(candidateCount))
     .replaceAll('{{TARGET_COUNT}}', String(targetCount))
     .replaceAll('{{EXTRA_DIRECTION}}', extraDirection)
     .replaceAll('{{COVERED_BRANDS}}', coveredBrands.length > 0 ? coveredBrands.join('、') : '暂无')
-    .replaceAll('{{EXISTING_TITLES}}', dedupTitles.join('\n'));
+    .replaceAll('{{EXISTING_TITLES}}', promptTitles.join('\n'));
 }
 
-function extractJsonArray(rawText) {
+function cleanField(str) {
+  return String(str || '')
+    .replace(/^\*\*|\*\*$/g, '')
+    .replace(/^`|`$/g, '')
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractJsonArrayFallback(rawText) {
   let cleaned = String(rawText || '')
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/i, '')
@@ -291,20 +323,125 @@ function extractJsonArray(rawText) {
     if (arrVal) return arrVal;
   }
 
-  throw new Error('未在模型回复中找到合法 JSON 数组');
+  throw new Error('未在模型回复中解析到有效标题行（IDEA: 类别 | 中文标题 | 差异说明）');
 }
 
-function extractJsonObject(rawText) {
-  let cleaned = String(rawText || '')
+function parseCandidateLines(rawText) {
+  const lines = String(rawText || '').split(/\r?\n/);
+  const items = [];
+  const seen = new Set();
+
+  for (const rawLine of lines) {
+    let line = rawLine.trim();
+    if (!line || !line.includes('|')) continue;
+    if (/^\|?[\s:-]+\|[\s|:-]+$/.test(line)) continue;
+
+    line = line
+      .replace(/^[-*•]+\s*/, '')
+      .replace(/^\d+[.)、]\s*/, '')
+      .replace(/^\*\*|\*\*$/g, '')
+      .replace(/^\|+|\|+$/g, '')
+      .trim();
+
+    line = line.replace(/^\*{0,2}IDEA\*{0,2}\s*[:：]\s*/i, '').trim();
+
+    const parts = line.split('|').map((p) => cleanField(p));
+    if (parts.length < 2) continue;
+
+    let category = '';
+    let title = '';
+    let diffNote = '';
+
+    if (/^(?:Category\s*)?([A-E])类?$/i.test(parts[0])) {
+      category = parts[0].match(/([A-E])/i)[1].toUpperCase();
+      title = parts[1] || '';
+      diffNote = parts.slice(2).join(' | ').trim();
+    } else if (parts.length >= 3 && /^(?:Category\s*)?([A-E])类?$/i.test(parts[1])) {
+      category = parts[1].match(/([A-E])/i)[1].toUpperCase();
+      title = parts[2] || '';
+      diffNote = parts.slice(3).join(' | ').trim();
+    } else {
+      continue;
+    }
+
+    if (!title) continue;
+    if (
+      title.includes('中文标题占位示例') ||
+      title.includes('Example Title Placeholder') ||
+      /^(<中文标题>|中文标题|标题)$/.test(title)
+    ) {
+      continue;
+    }
+
+    const normKey = normalizeForExact(title);
+    if (!normKey || seen.has(normKey)) continue;
+    seen.add(normKey);
+
+    items.push({ title, category, diffNote });
+  }
+
+  if (items.length > 0) return items;
+  return extractJsonArrayFallback(rawText);
+}
+
+function parseReviewLines(rawText) {
+  const resultMap = new Map();
+  const lines = String(rawText || '').split(/\r?\n/);
+
+  for (const rawLine of lines) {
+    let line = rawLine.trim();
+    if (!line || !line.includes('|')) continue;
+    if (/^\|?[\s:-]+\|[\s|:-]+$/.test(line)) continue;
+
+    line = line
+      .replace(/^[-*•]+\s*/, '')
+      .replace(/^\*\*|\*\*$/g, '')
+      .replace(/^\|+|\|+$/g, '')
+      .trim();
+
+    line = line.replace(/^\*{0,2}REVIEW\*{0,2}\s*[:：]\s*/i, '').trim();
+
+    const parts = line.split('|').map((p) => cleanField(p));
+    if (parts.length < 2) continue;
+
+    const idxMatch = parts[0].match(/(\d+)/);
+    if (!idxMatch) continue;
+    const index = Number(idxMatch[1]);
+
+    const decision = parts[1].toUpperCase();
+    if (!/(KEEP|DROP|TRUE|FALSE|保留|剔除)/.test(decision)) continue;
+
+    const keep = /(KEEP|TRUE|保留)/.test(decision) && !/(DROP|FALSE|剔除)/.test(decision);
+    const reason = parts.slice(2).join(' | ').trim();
+    if (/^(brief reason here|简短中文理由)$/i.test(reason)) continue;
+
+    resultMap.set(index, { index, keep, reason });
+  }
+
+  if (resultMap.size > 0) return resultMap;
+
+  const cleaned = String(rawText || '')
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/i, '')
     .trim();
   const firstBrace = cleaned.indexOf('{');
   const lastBrace = cleaned.lastIndexOf('}');
-  if (firstBrace === -1 || lastBrace <= firstBrace) {
-    throw new Error('未在模型回复中找到合法 JSON 对象');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    const parsed = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+    if (Array.isArray(parsed.results)) {
+      for (const r of parsed.results) {
+        if (typeof r.index === 'number') {
+          resultMap.set(r.index, {
+            index: r.index,
+            keep: r.keep !== false,
+            reason: r.reason || '',
+          });
+        }
+      }
+    }
   }
-  return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+
+  return resultMap;
 }
 
 function filterByHardRules(candidates, referenceTitles) {
@@ -387,43 +524,36 @@ function findTopSimilarTitles(targetTitle, poolTitles, topK = 5) {
 async function runSemanticReview(candidates, referenceTitles, requestGeminiWeb) {
   if (!ENABLE_SEMANTIC_REVIEW || candidates.length === 0) return candidates;
 
-  const payload = candidates.map((c, idx) => ({
-    index: idx,
-    candidate: c.title,
-    category: c.category || '',
-    similarExisting: findTopSimilarTitles(c.title, referenceTitles, 5),
-  }));
+  const listBlock = candidates
+    .map((c, idx) => {
+      const similar = findTopSimilarTitles(c.title, referenceTitles, 5);
+      const simText = similar.length > 0 ? similar.join(' ； ') : '（无相近）';
+      return `${idx}. 候选 [${c.category || '?'}]: ${c.title}\n   相近已有标题: ${simText}`;
+    })
+    .join('\n');
 
   const reviewPrompt = `
-你是 www.hssolar.cn（宏晟光伏）的资深中文 SEO 主编与内容审核官。请逐条审核以下候选标题是否与各自对应的 similarExisting（现有/排队中标题）以及本批其他候选标题存在“搜索意图高度重叠 / 换皮重复 / 实质写同一主题”的问题。
+请逐条复核以下中文光伏与储能博客候选标题，判断每条是否与各自对应的“相近已有标题”或本批其他候选存在搜索意图高度重叠、换皮重复的问题。
 
 判断标准：
-- 如果只是同属光伏组件/逆变器/储能/支架大类，但具体子器件、技术路线、安装环境、运维问题、延伸产品或厂家类型明显不同，判 keep: true。
-- 如果是把同一个产品/问题换了顺序或说法，但读者点进去看到的实质是同一篇文章，判 keep: false。
-- 如果候选之间互相撞题，只保留更好的一条，其余判 keep: false。
-- 涉及不存在的企业名、虚构排名或极限广告词，判 keep: false。
+- 如果同属光伏组件/逆变器/储能/支架大类，但具体器件、技术路线、安装环境、运维问题、延伸产品或厂商类型明显不同，标 KEEP。
+- 如果是同一主题换个说法重复写，或存在明显夸大用词，标 DROP。
+- 如果本批两条候选撞题，仅保留更好的一条（KEEP），另一条标 DROP。
 
-待审核清单：
-${JSON.stringify(payload, null, 2)}
+待复核清单：
+${listBlock}
 
-只输出纯 JSON 对象，不要附加任何解释或表格：
-{
-  "results": [
-    { "index": 0, "keep": true, "reason": "简短中文理由" }
-  ]
-}
+仅输出纯文本行（不要输出 JSON、表格、开场白或总结），每条编号一行，严格使用以下格式：
+REVIEW: <编号> | <KEEP 或 DROP> | <简短理由>
+
+格式示例（请勿照抄）：
+REVIEW: 0 | KEEP | 简短中文理由
 `.trim();
 
   try {
     console.log(`[语义复核] 正在对 ${candidates.length} 条通过硬筛选的候选做重复度复核...`);
-    const raw = await requestGeminiWeb(reviewPrompt, '"results"', ROOT_DIR);
-    const parsed = extractJsonObject(raw);
-    const resultMap = new Map();
-    if (Array.isArray(parsed.results)) {
-      for (const r of parsed.results) {
-        if (typeof r.index === 'number') resultMap.set(r.index, r);
-      }
-    }
+    const raw = await requestGeminiWeb(reviewPrompt, 'REVIEW:', ROOT_DIR);
+    const resultMap = parseReviewLines(raw);
 
     const kept = [];
     candidates.forEach((c, idx) => {
@@ -524,16 +654,24 @@ async function main() {
   if (coveredBrands.length > 0) console.log(`已自动识别覆盖品牌/厂商: ${coveredBrands.join('、')}`);
 
   const selected = [];
-  let rollingReferenceTitles = [...initialScan.dedupTitles];
+  const rollingReferenceTitles = [...initialScan.dedupTitles];
+  const priorityTitles = [...initialScan.pendingTitles];
 
   for (let round = 1; round <= MAX_GENERATION_ROUNDS && selected.length < TARGET_ADD_COUNT; round++) {
     const need = TARGET_ADD_COUNT - selected.length;
     const askCount = Math.max(CANDIDATE_COUNT, need * 2);
-    console.log(`\n[生成第 ${round}/${MAX_GENERATION_ROUNDS} 轮] 目标还差 ${need} 条，向 Gemini 请求 ${askCount} 条候选...`);
+    const promptTitles = selectTitlesForPrompt(
+      rollingReferenceTitles,
+      priorityTitles,
+      MAX_PROMPT_EXISTING_TITLES
+    );
+    console.log(
+      `\n[生成第 ${round}/${MAX_GENERATION_ROUNDS} 轮] 目标还差 ${need} 条，向 Gemini 请求 ${askCount} 条候选（附带 ${promptTitles.length}/${rollingReferenceTitles.length} 条去重参考）...`
+    );
 
     const prompt = buildGenerationPrompt({
       template,
-      dedupTitles: rollingReferenceTitles,
+      promptTitles,
       coveredBrands,
       activeDirection,
       candidateCount: askCount,
@@ -542,8 +680,8 @@ async function main() {
 
     let candidates = [];
     try {
-      const raw = await requestGeminiWeb(prompt, '"diffNote"', ROOT_DIR);
-      candidates = extractJsonArray(raw);
+      const raw = await requestGeminiWeb(prompt, 'IDEA:', ROOT_DIR);
+      candidates = parseCandidateLines(raw);
       console.log(`收到候选 ${candidates.length} 条。`);
     } catch (err) {
       console.warn(`[警告] 第 ${round} 轮调用或解析失败: ${err.message}`);
@@ -561,6 +699,7 @@ async function main() {
       if (selected.length >= TARGET_ADD_COUNT) break;
       selected.push(item);
       rollingReferenceTitles.push(item.title);
+      priorityTitles.push(item.title);
       console.log(`  [入选 ${selected.length}/${TARGET_ADD_COUNT}] [${item.category || '?'}] ${item.title}`);
     }
   }

@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-23T05:18:10.929Z",
+  "updatedAt": "2026-12-24T02:32:42.631Z",
   "stats": {
     "totalRecords": 139,
     "uniqueTitlesForDedup": 135,
-    "unpublishedInQueue": 41,
+    "unpublishedInQueue": 40,
     "lowWatermark": 15,
     "needReplenish": false,
-    "nextSlug": "news-103"
+    "nextSlug": "news-104"
   },
   "entries": [
     {
@@ -30,6 +30,12 @@
     {
       "slug": "news-102",
       "finalTitle": "储能锂电池源头工厂筛选指南：电芯自研厂与PACK厂核心考察要点",
+      "plannedTitle": "",
+      "published": true
+    },
+    {
+      "slug": "news-103",
+      "finalTitle": "太阳能电池板怎么清洗不伤板：清洁时段、水质标准与避坑指南",
       "plannedTitle": "",
       "published": true
     },
@@ -599,12 +605,6 @@
     },
     {
       "slug": "",
-      "finalTitle": "太阳能电池板怎么清洗不伤板？清洁时段、水质要求与避坑指南",
-      "plannedTitle": "",
-      "published": false
-    },
-    {
-      "slug": "",
       "finalTitle": "并网光伏逆变器选型全攻略：容配比核算、MPPT路数与并网要求",
       "plannedTitle": "",
       "published": false
@@ -849,6 +849,7 @@
     "光伏直流汇流箱与浪涌保护器SPD选型防雷及巡检指南",
     "太阳能能源监测器选型指南：实时发电数据采集与智能监控方案",
     "储能锂电池源头工厂筛选指南：电芯自研厂与PACK厂核心考察要点",
+    "太阳能电池板怎么清洗不伤板：清洁时段、水质标准与避坑指南",
     "HJT太阳能电池片",
     "宣城HJT太阳能电池片",
     "太阳能板价格揭秘：2025年安装一套究竟要花多少钱？",
@@ -939,7 +940,6 @@
     "光储充一体化充电桩选型指南：绿电直充原理与家庭工商业配置全解析",
     "光伏电站年度维护保养清单：四季巡检项目与发电异常自查标准",
     "异质结HJT光伏组件：低衰减、双面率与适用项目深度解析",
-    "太阳能电池板怎么清洗不伤板？清洁时段、水质要求与避坑指南",
     "并网光伏逆变器选型全攻略：容配比核算、MPPT路数与并网要求",
     "光伏逆变器常见故障排查指南：电网过压与绝缘阻抗低原因解析",
     "光伏直流熔断器选型指南：额定电流计算、过载保护与更换规范",
