@@ -1,13 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync, spawn } from 'node:child_process';
-import { chromium } from 'playwright';
+import { execSync } from 'node:child_process';
 
 const SITE_DOMAIN = 'www.hssolar.cn';
 const SITE_BRAND_SUFFIX = '宏晟光伏: 太阳能板与光伏板的生产厂家';
 const AUTO_GIT_PUSH = true;
-const GEMINI_PROFILE_DIR = 'D:\\gemini-auto-polish\\gemini-profile';
-const GEMINI_URL = 'https://gemini.google.com/app';
 
 const ROOT_DIR = process.cwd();
 const NEWS_DIR = path.join(ROOT_DIR, 'src', 'content', 'news');
@@ -108,91 +105,115 @@ function preparePlaceholderCover(slug) {
   return { imageFileName: fileName, imageSource: '本地占位图（待生图替换）' };
 }
 
-async function ensureDedicatedChrome() {
-  const endpoint = 'http://127.0.0.1:9222';
-  try {
-    const res = await fetch(`${endpoint}/json/version`);
-    if (res.ok) return endpoint;
-  } catch (_) {}
-
-  const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-  fs.mkdirSync(GEMINI_PROFILE_DIR, { recursive: true });
-  const child = spawn(
-    chromePath,
-    [
-      '--remote-debugging-port=9222',
-      `--user-data-dir=${GEMINI_PROFILE_DIR}`,
-      '--no-first-run',
-      '--no-default-browser-check',
-      GEMINI_URL,
-    ],
-    { detached: true, stdio: 'ignore' }
-  );
-  child.unref();
-
-  for (let i = 0; i < 15; i++) {
-    await new Promise((r) => setTimeout(r, 1000));
-    try {
-      const res = await fetch(`${endpoint}/json/version`);
-      if (res.ok) return endpoint;
-    } catch (_) {}
-  }
-  throw new Error('启动独立 Chrome 调试端口 9222 失败。');
+function cleanSingleLine(val) {
+  return String(val || '')
+    .replace(/^```[a-z]*\s*/i, '')
+    .replace(/\s*```$/g, '')
+    .replace(/^["'“”`]+|["'“”`]+$/g, '')
+    .replace(/\r?\n+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
-function readClipboardText() {
-  try {
-    return execSync(
-      'powershell -NoProfile -Command "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; Get-Clipboard -Raw"',
-      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
-    ).trim();
-  } catch (_) {
-    return '';
-  }
-}
-
-async function requestGeminiWeb(prompt, requiredMarker = '"content"') {
+async function requestGeminiWeb(prompt, requiredMarker = '===BODY===') {
   const { requestGeminiWeb: sharedRequest } = await import('file:///D:/gemini-auto-polish/gemini-web-client.mjs');
   return await sharedRequest(prompt, requiredMarker, process.cwd());
 }
 
-function extractJsonObject(rawText) {
-  let cleaned = rawText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+function extractJsonObjectFallback(rawText) {
+  let cleaned = String(rawText || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
   const firstBrace = cleaned.indexOf('{');
   const lastBrace = cleaned.lastIndexOf('}');
   if (firstBrace !== -1 && lastBrace > firstBrace) cleaned = cleaned.slice(firstBrace, lastBrace + 1);
   return JSON.parse(cleaned);
 }
 
+function parseArticleResponse(rawText) {
+  const cleaned = String(rawText || '')
+    .replace(/^\s*```(?:markdown|md|text|txt)?\s*\r?\n/i, '')
+    .replace(/\r?\n```\s*$/g, '')
+    .trim();
+
+  const headerRegex =
+    /^[ \t]*(?:#+\s*)?(?:\*\*|__)?={2,}\s*(TITLE|OPTIMIZED_TITLE|SUMMARY|KEYWORDS|COVER_PROMPT|COVER_PROMPT_EN|BODY|CONTENT|END)\s*={2,}(?:\*\*|__)?[ \t]*(.*)$/gim;
+
+  const matches = [...cleaned.matchAll(headerRegex)];
+  if (matches.length > 0) {
+    const sections = {};
+    for (let i = 0; i < matches.length; i++) {
+      const key = matches[i][1].toUpperCase();
+      if (key === 'END') break;
+      const inlineVal = (matches[i][2] || '').trim();
+      const contentStart = matches[i].index + matches[i][0].length;
+      const contentEnd = i + 1 < matches.length ? matches[i + 1].index : cleaned.length;
+      const blockVal = cleaned.slice(contentStart, contentEnd).trim();
+      sections[key] = [inlineVal, blockVal].filter(Boolean).join('\n').trim();
+    }
+
+    const titleText = cleanSingleLine(sections.TITLE || sections.OPTIMIZED_TITLE || '');
+    const bodyText = (sections.BODY || sections.CONTENT || '')
+      .replace(/\r?\n```\s*$/g, '')
+      .trim();
+
+    if (titleText && bodyText) {
+      return {
+        optimizedTitle: titleText,
+        summary: cleanSingleLine(sections.SUMMARY || ''),
+        keywords: cleanSingleLine(sections.KEYWORDS || ''),
+        coverPrompt: cleanSingleLine(sections.COVER_PROMPT || ''),
+        coverPromptEn: cleanSingleLine(sections.COVER_PROMPT_EN || ''),
+        content: bodyText,
+      };
+    }
+  }
+
+  // 兜底兼容：若模型偶发仍输出 JSON，自动解析
+  const obj = extractJsonObjectFallback(cleaned);
+  return {
+    optimizedTitle: cleanSingleLine(obj.optimizedTitle || obj.title || ''),
+    summary: cleanSingleLine(obj.summary || obj.description || ''),
+    keywords: cleanSingleLine(obj.keywords || ''),
+    coverPrompt: cleanSingleLine(obj.coverPrompt || ''),
+    coverPromptEn: cleanSingleLine(obj.coverPromptEn || ''),
+    content: String(obj.content || obj.body || '').trim(),
+  };
+}
+
 function buildPrompt(rawTitle, existingTitles) {
   const topicInstruction =
     rawTitle && rawTitle.trim() !== ''
-      ? `本次指定的参考标题是：《${rawTitle.trim()}》。请围绕该主题展开，并对标题进行GEO优化，确保核心关键词位于最靠前的位置。`
+      ? `本次指定的参考标题是：《${rawTitle.trim()}》。请围绕该主题展开写作，并对标题做 GEO 优化，使核心关键词位于最靠前的位置。`
       : `当前待发布选题为空。请结合宏晟光伏（官网：${SITE_DOMAIN}）自主拟定一个高搜索需求的中文光伏专业选题，避开历史标题：[${existingTitles.slice(-25).join('、')}]，核心关键词前置。`;
 
   return `
-你是一位深耕中国光伏制造与电站工程领域的资深行业专家兼GEO内容主编，服务于 ${SITE_DOMAIN}（${SITE_BRAND_SUFFIX}）。
+你是一位深耕中国光伏制造与电站工程领域的资深行业编辑兼 GEO 内容顾问，正在为 ${SITE_DOMAIN}（${SITE_BRAND_SUFFIX}）撰写一篇约 1800 字的中文技术博文。
 
 ${topicInstruction}
 
-请严格按以下要求创作一篇约 1800 字的中文深度博文：
-1. GEO 优化：采用“结论前置、事实清晰、参数表格化”写法。开头第一段直接给出明确结论，正文包含 1~2 个规范的 Markdown 参数对比表格。
-2. 先内部构思提纲再写作，绝对不要在正文中输出提纲。
-3. 纯净排版：严禁出现 [1]、[2]、[来源]、脚注等任何引用标记；数值区间一律使用中文全角波浪号“～”（如 22.5%～23.2%），严禁使用英文半角 ~。
-4. 语言禁令：正文中禁止出现“首先”、“其次”、“最后”、“总之”、“综上所述”；正文不要重复输出 H1 主标题，只用 ## 和简短 ### 组织小节，不用 ####；去 AI 腔，高信息密度，多用光伏专业术语（转换效率、衰减率、温度系数、BOS成本、LCOE、N型TOPCon、双面率等）。
-5. 摘要与 SEO：optimizedTitle 核心关键词前置（不带网站后缀）；summary 110～150 字；keywords 1～3 个中文核心词，英文逗号分隔。
-6. 封面图提示词（16:9）：同时输出中文画面描述 coverPrompt 和 60～100 词纯英文摄影级提示词 coverPromptEn（强调 "no text, no words, no letters, no watermark"）。
+写作规范：
+1. GEO 结构：采用“结论前置、事实清晰、参数表格化”的写法。开头第一段直接给出明确结论，正文包含 1～2 个规范的 Markdown 参数对比表格。
+2. 跳过大纲展示：在内部构思好框架后直接进入正文写作，不输出提纲。
+3. 排版细节：不添加 [1]、[2]、[来源] 或脚注等引用标记；数值区间统一使用中文全角波浪号“～”（如 22.5%～23.2%），不使用英文半角 ~。
+4. 标题与语风：正文不重复输出 H1 主标题，仅使用 ## 和简短 ### 组织层级，不用 ####；行文专业务实、高信息密度，结合光伏行业术语（转换效率、衰减率、温度系数、BOS成本、LCOE、N型TOPCon、双面率等），避免“首先、其次、最后、总之、综上所述”等套话。
+5. 元数据要求：标题不带网站后缀且核心关键词前置；摘要 110～150 字；关键词 1～3 个中文核心词，用英文逗号分隔。
+6. 封面图提示词（16:9）：提供单行中文画面描述和 60～100 词纯英文摄影级提示词（画面纯净，末尾带 "no text, no words, no letters, no watermark"）。
 
-CRITICAL OUTPUT RULE：
-只能输出一个合法的 JSON 代码块（\`\`\`json ... \`\`\`），不要有任何额外说明文字：
-{
-  "optimizedTitle": "核心关键词前置的优化后标题",
-  "summary": "110～150字文章核心摘要",
-  "keywords": "核心关键词1, 核心关键词2",
-  "coverPrompt": "16:9比例的中文封面图画面描述",
-  "coverPromptEn": "Wide-angle 16:9 commercial industrial photography of ..., photorealistic, no text, no watermark",
-  "content": "约1800字Markdown纯正文（不含Frontmatter和H1，含参数表格，无引用标记，无禁用词）"
-}
+输出格式：
+请直接按下方分段标记以纯文本输出，不要使用 JSON 格式：
+
+===TITLE===
+核心关键词前置的优化后标题
+===SUMMARY===
+110～150字文章核心摘要
+===KEYWORDS===
+核心关键词1, 核心关键词2
+===COVER_PROMPT===
+16:9比例的单行中文封面图画面描述
+===COVER_PROMPT_EN===
+Wide-angle 16:9 commercial industrial solar photography, photorealistic, high resolution, no text, no words, no letters, no watermark
+===BODY===
+约1800字Markdown纯正文（不含Frontmatter和H1，含1～2个Markdown参数对比表格）
+===END===
 `.trim();
 }
 
@@ -233,10 +254,15 @@ async function main() {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       console.log(`[网页版 Gemini] 第 ${attempt}/2 次尝试...`);
-      const rawText = await requestGeminiWeb(prompt, '"content"');
-      const obj = extractJsonObject(rawText);
-      if (!obj.content || obj.content.trim().length < 400) throw new Error('正文过短或缺少 content');
-      if (String(obj.optimizedTitle || '').includes('核心关键词前置的优化后标题')) throw new Error('检测到模板占位词');
+      const rawText = await requestGeminiWeb(prompt, '===BODY===');
+      const obj = parseArticleResponse(rawText);
+      if (!obj.content || obj.content.trim().length < 400) throw new Error('正文过短或缺少正文内容');
+      if (
+        String(obj.optimizedTitle || '').includes('核心关键词前置的优化后标题') ||
+        String(obj.content || '').includes('约1800字Markdown纯正文')
+      ) {
+        throw new Error('检测到模板占位词');
+      }
       articleData = obj;
       break;
     } catch (err) {
@@ -249,11 +275,20 @@ async function main() {
   const imageFrontmatterPath = `/Uploads/images/2026/${imageFileName}`;
 
   const rawTitle = repairCorruptedSymbols(
-    (articleData.optimizedTitle || articleData.title || seedTitle || `光伏组件技术与应用解析（${nextId}）`).trim()
+    (articleData.optimizedTitle || seedTitle || `光伏组件技术与应用解析（${nextId}）`).trim()
   );
   const finalSummary = repairCorruptedSymbols((articleData.summary || rawTitle).replace(/\r?\n+/g, ' ').trim());
   const finalKeywords = repairCorruptedSymbols((articleData.keywords || '光伏组件').replace(/\r?\n+/g, ' ').trim());
   const cleanBody = sanitizeChineseBody(articleData.content);
+  const coverPromptZh = repairCorruptedSymbols(
+    cleanSingleLine(articleData.coverPrompt || `16:9 现代光伏电站与高效太阳能组件实景摄影，晴朗自然光，无文字无水印`)
+  );
+  const coverPromptEn = repairCorruptedSymbols(
+    cleanSingleLine(
+      articleData.coverPromptEn ||
+        'Wide-angle 16:9 commercial industrial photography of high-efficiency monocrystalline solar photovoltaic panels installed on a modern factory rooftop under crisp daylight, clean engineering aesthetic, photorealistic, sharp focus, no text, no words, no letters, no watermark'
+    )
+  );
   const publishDate = getBeijingDateTime();
   const usedModel = 'gemini-web-account';
 
@@ -293,9 +328,9 @@ async function main() {
     `- **对应博文**：\`src/content/news/${mdFileName}\``,
     `- **图片路径**：\`public/Uploads/images/2026/${imageFileName}\``,
     '- **中文画面描述**：',
-    `  > ${repairCorruptedSymbols(articleData.coverPrompt || '').trim()}`,
+    `  > ${coverPromptZh}`,
     '- **英文生图提示词（16:9）**：',
-    `  > ${repairCorruptedSymbols(articleData.coverPromptEn || '').trim()}`,
+    `  > ${coverPromptEn}`,
     '',
     '---',
     '',
