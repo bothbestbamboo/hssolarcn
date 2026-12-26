@@ -128,8 +128,9 @@
   },
   {
     "title": "光伏直流熔断器选型指南：额定电流计算、过载保护与更换规范",
-    "slug": "",
-    "published": false
+    "slug": "news-106",
+    "published": true,
+    "model": "Pro"
   },
   {
     "title": "混合逆变器如何实现光储协同？工作模式、离并网切换与选购",

@@ -158,3 +158,13 @@
   > Wide-angle 16:9 commercial industrial photography of a utility-scale solar power plant at golden hour, focusing on a sleek wall-mounted string inverter and neat DC conduit cables beside rows of gleaming monocrystalline bifacial solar panels. A professional solar engineer in a crisp hard hat and safety vest holds a digital insulation resistance tester near an open combiner box, inspecting electrical connections. Sharp focus, crisp metallic textures, natural dramatic sunlight, deep blue sky, ultra-detailed photorealistic 8k architectural lens aesthetic, shallow depth of field, no text, no words, no letters, no watermark.
 
 ---
+
+### news-106 | 光伏直流熔断器选型指南：额定电流计算、过载保护与更换规范
+- **生成时间**：2026-12-26 16:08:26（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-106.md`
+- **图片路径**：`public/Uploads/images/2026/news-106.jpg`
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial photography of an open weatherproof steel solar DC combiner box mounted beside rows of deep navy N-type TOPCon bifacial photovoltaic panels at crisp golden hour sunlight. Inside the clean electrical enclosure, rows of unbranded white ceramic cylindrical DC fuse cartridges are neatly installed inside dark grey DIN-rail fuse holders alongside neatly routed red and black solar DC cables, waterproof cable glands, and copper busbars. A solar maintenance engineer in a white hard hat, insulated gloves, and safety vest inspects the holder terminals with insulated probes. Sharp focus, realistic ceramic, glass, and brushed metal textures, natural depth of field, clear blue sky with faint clouds in the background, shot on full-frame DSLR 24mm lens, no text, no words, no letters, no watermark
+
+---
