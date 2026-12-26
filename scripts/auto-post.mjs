@@ -115,7 +115,7 @@ function cleanSingleLine(val) {
     .trim();
 }
 
-async function requestGeminiWeb(prompt, requiredMarker = '===BODY===') {
+async function requestGeminiWeb(prompt, requiredMarker = '[[BODY]]') {
   const { requestGeminiWeb: sharedRequest } = await import('file:///D:/gemini-auto-polish/gemini-web-client.mjs');
   return await sharedRequest(prompt, requiredMarker, process.cwd());
 }
@@ -134,8 +134,9 @@ function parseArticleResponse(rawText) {
     .replace(/\r?\n```\s*$/g, '')
     .trim();
 
+  // 主格式 [[KEY]]，同时兼容被 Markdown 吞字后的 =KEY= / ===KEY=== / @@KEY@@
   const headerRegex =
-    /^[ \t]*(?:#+\s*)?(?:\*\*|__)?={2,}\s*(TITLE|OPTIMIZED_TITLE|SUMMARY|KEYWORDS|COVER_PROMPT|COVER_PROMPT_EN|BODY|CONTENT|END)\s*={2,}(?:\*\*|__)?[ \t]*(.*)$/gim;
+    /^[ \t]*(?:#+\s*)?(?:\*\*|__)?(?:\[\[|={1,3}|@@)\s*(TITLE|OPTIMIZED_TITLE|SUMMARY|KEYWORDS|COVER_PROMPT|COVER_PROMPT_EN|BODY|CONTENT|END)\s*(?:\]\]|={1,3}|@@)(?:\*\*|__)?[ \t]*(.*)$/gim;
 
   const matches = [...cleaned.matchAll(headerRegex)];
   if (matches.length > 0) {
@@ -201,19 +202,19 @@ ${topicInstruction}
 输出格式：
 请直接按下方分段标记以纯文本输出，不要使用 JSON 格式：
 
-===TITLE===
+[[TITLE]]
 核心关键词前置的优化后标题
-===SUMMARY===
+[[SUMMARY]]
 110～150字文章核心摘要
-===KEYWORDS===
+[[KEYWORDS]]
 核心关键词1, 核心关键词2
-===COVER_PROMPT===
+[[COVER_PROMPT]]
 16:9比例的单行中文封面图画面描述
-===COVER_PROMPT_EN===
+[[COVER_PROMPT_EN]]
 Wide-angle 16:9 commercial industrial solar photography, photorealistic, high resolution, no text, no words, no letters, no watermark
-===BODY===
+[[BODY]]
 约1800字Markdown纯正文（不含Frontmatter和H1，含1～2个Markdown参数对比表格）
-===END===
+[[END]]
 `.trim();
 }
 
@@ -254,7 +255,7 @@ async function main() {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       console.log(`[网页版 Gemini] 第 ${attempt}/2 次尝试...`);
-      const rawText = await requestGeminiWeb(prompt, '===BODY===');
+      const rawText = await requestGeminiWeb(prompt, '[[BODY]]');
       const obj = parseArticleResponse(rawText);
       if (!obj.content || obj.content.trim().length < 400) throw new Error('正文过短或缺少正文内容');
       if (
@@ -267,6 +268,9 @@ async function main() {
       break;
     } catch (err) {
       console.warn(`[网页版 Gemini] 第 ${attempt} 次失败: ${err.message}`);
+      if (err.code === 'PREFLIGHT_FAILED' || err.code === 'QUOTA_LIMIT') {
+        throw err;
+      }
     }
   }
   if (!articleData) throw new Error('网页版 Gemini 生成失败，终止发布。');
@@ -300,7 +304,7 @@ async function main() {
     `date: "${publishDate}"`,
     `image: "${imageFrontmatterPath}"`,
     `summary: ${JSON.stringify(finalSummary)}`,
-    `seoTitle: ${JSON.stringify(`${rawTitle} - ${SITE_BRAND_SUFFIX}`)}`,
+    `seoTitle: ${JSON.stringify(`${rawTitle} -${SITE_BRAND_SUFFIX}`)}`,
     `description: ${JSON.stringify(finalSummary)}`,
     `keywords: ${JSON.stringify(finalKeywords)}`,
     '---',
