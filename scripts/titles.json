@@ -134,8 +134,9 @@
   },
   {
     "title": "混合逆变器如何实现光储协同？工作模式、离并网切换与选购",
-    "slug": "",
-    "published": false
+    "slug": "news-107",
+    "published": true,
+    "model": "Pro"
   },
   {
     "title": "光伏防逆流智能电表全解析：双向计量原理、互感器接线与调试",
