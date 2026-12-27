@@ -168,3 +168,13 @@
   > Wide-angle 16:9 commercial industrial photography of an open weatherproof steel solar DC combiner box mounted beside rows of deep navy N-type TOPCon bifacial photovoltaic panels at crisp golden hour sunlight. Inside the clean electrical enclosure, rows of unbranded white ceramic cylindrical DC fuse cartridges are neatly installed inside dark grey DIN-rail fuse holders alongside neatly routed red and black solar DC cables, waterproof cable glands, and copper busbars. A solar maintenance engineer in a white hard hat, insulated gloves, and safety vest inspects the holder terminals with insulated probes. Sharp focus, realistic ceramic, glass, and brushed metal textures, natural depth of field, clear blue sky with faint clouds in the background, shot on full-frame DSLR 24mm lens, no text, no words, no letters, no watermark
 
 ---
+
+### news-107 | 混合逆变器如何实现光储协同？工作模式、离并网切换与选购
+- **生成时间**：2026-12-27 16:12:37（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-107.md`
+- **图片路径**：`public/Uploads/images/2026/news-107.jpg`
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial architectural photography of a modern residential and light-commercial solar-plus-storage installation mounted on a clean light-grey textured exterior wall. A sleek white and matte-charcoal wall-mounted hybrid solar inverter with brushed aluminum cooling fins connects via neatly routed weatherproof dark conduits to stacked modular lithium battery energy storage cabinets standing on a concrete pad. Bright natural daylight illuminates a sloped roof overhead fitted with neat rows of deep-blue N-type TOPCon bifacial monocrystalline solar panels under a clear crisp sky. Subtle LED status glow only, clean modern engineering aesthetic, sharp focus, realistic glass and metallic textures, shallow depth of field, photorealistic DSLR shot on 35mm lens, no text, no words, no letters, no watermark
+
+---
