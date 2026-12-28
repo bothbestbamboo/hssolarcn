@@ -178,3 +178,13 @@
   > Wide-angle 16:9 commercial industrial architectural photography of a modern residential and light-commercial solar-plus-storage installation mounted on a clean light-grey textured exterior wall. A sleek white and matte-charcoal wall-mounted hybrid solar inverter with brushed aluminum cooling fins connects via neatly routed weatherproof dark conduits to stacked modular lithium battery energy storage cabinets standing on a concrete pad. Bright natural daylight illuminates a sloped roof overhead fitted with neat rows of deep-blue N-type TOPCon bifacial monocrystalline solar panels under a clear crisp sky. Subtle LED status glow only, clean modern engineering aesthetic, sharp focus, realistic glass and metallic textures, shallow depth of field, photorealistic DSLR shot on 35mm lens, no text, no words, no letters, no watermark
 
 ---
+
+### news-108 | 光伏防逆流智能电表全解析：双向计量原理、互感器接线与调试
+- **生成时间**：2026-12-28 16:16:32（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-108.md`
+- **图片路径**：`public/Uploads/images/2026/news-108.jpg`
+- **英文生图提示词（16:9）**：
+  > Photorealistic editorial industrial photography of a clean modern commercial electrical distribution cabinet with a DIN-rail mounted bidirectional smart energy meter and three split-core current transformers neatly clamped around insulated copper busbar cables, tidy red yellow green blue wiring harnesses with cable markers, crisp brushed steel enclosure door open inside a bright solar utility room, blurred rows of dark monocrystalline rooftop solar panels visible through a large industrial glass window in the background under natural daylight, sharp depth of field, 35mm lens, balanced neutral exposure, authentic engineering documentary aesthetic, 16:9 widescreen composition, no text, no words, no letters, no watermark
+
+---
