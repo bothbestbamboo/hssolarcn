@@ -188,3 +188,13 @@
   > Photorealistic editorial industrial photography of a clean modern commercial electrical distribution cabinet with a DIN-rail mounted bidirectional smart energy meter and three split-core current transformers neatly clamped around insulated copper busbar cables, tidy red yellow green blue wiring harnesses with cable markers, crisp brushed steel enclosure door open inside a bright solar utility room, blurred rows of dark monocrystalline rooftop solar panels visible through a large industrial glass window in the background under natural daylight, sharp depth of field, 35mm lens, balanced neutral exposure, authentic engineering documentary aesthetic, 16:9 widescreen composition, no text, no words, no letters, no watermark
 
 ---
+
+### news-109 | 光伏支架制造基地与工厂类型盘点：铝合金与镀锌钢采购筛选法
+- **生成时间**：2026-12-29 16:10:12（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-109.md`
+- **图片路径**：`public/Uploads/images/2026/news-109.jpg`
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 commercial industrial documentary photography inside a clean modern solar mounting structure factory warehouse. In the foreground, neatly bundled silver anodized aluminum extruded mounting rails and heavy-duty hot-dip galvanized steel C-channel ground racking beams rest on steel stillage racks with precision-punched mounting slots and stainless clamps. A structural quality inspector wearing a white safety helmet and reflective vest checks beam coating thickness with a compact handheld gauge. Through large open steel bay doors in the sunlit background, rows of deep-navy N-type bifacial photovoltaic solar panels are mounted on gleaming steel racking across a tidy gravel yard under a crisp clear sky. Authentic natural daylight mixed with soft high-bay factory lighting, realistic brushed aluminum and spangled zinc steel textures, sharp depth of field, shot on full-frame DSLR 35mm lens, balanced neutral exposure, no text, no words, no letters, no watermark
+
+---
