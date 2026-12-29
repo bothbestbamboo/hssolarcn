@@ -146,8 +146,9 @@
   },
   {
     "title": "光伏支架制造基地与工厂类型盘点：铝合金与镀锌钢采购筛选法",
-    "slug": "",
-    "published": false
+    "slug": "news-109",
+    "published": true,
+    "model": "Pro"
   },
   {
     "title": "离网逆变器纯正弦波与工频高频区别：带载能力与选型方法",
