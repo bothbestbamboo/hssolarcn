@@ -198,3 +198,13 @@
   > Wide-angle 16:9 commercial industrial documentary photography inside a clean modern solar mounting structure factory warehouse. In the foreground, neatly bundled silver anodized aluminum extruded mounting rails and heavy-duty hot-dip galvanized steel C-channel ground racking beams rest on steel stillage racks with precision-punched mounting slots and stainless clamps. A structural quality inspector wearing a white safety helmet and reflective vest checks beam coating thickness with a compact handheld gauge. Through large open steel bay doors in the sunlit background, rows of deep-navy N-type bifacial photovoltaic solar panels are mounted on gleaming steel racking across a tidy gravel yard under a crisp clear sky. Authentic natural daylight mixed with soft high-bay factory lighting, realistic brushed aluminum and spangled zinc steel textures, sharp depth of field, shot on full-frame DSLR 35mm lens, balanced neutral exposure, no text, no words, no letters, no watermark
 
 ---
+
+### news-110 | 离网逆变器纯正弦波与工频高频区别：带载能力与选型方法
+- **生成时间**：2026-12-30 16:09:04（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-110.md`
+- **图片路径**：`public/Uploads/images/2026/news-110.jpg`
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 photorealistic commercial industrial documentary photography inside a clean modern off-grid solar power equipment room. Mounted neatly on a light-grey concrete utility wall are a sleek matte-white compact high-frequency pure sine wave off-grid solar inverter on the left and a heavier brushed-steel low-frequency toroidal-transformer off-grid inverter cabinet on the right, showing neat copper busbars and ventilation louvers. Below them stand modular dark-grey LiFePO4 battery storage racks on a raised steel base with neatly routed weatherproof black and red DC conduits and circuit breaker enclosures. An open service window on the far wall reveals sunlit rows of deep-navy N-type bifacial monocrystalline solar panels on galvanized steel racking under a clear sky. Natural crisp daylight balanced with neutral overhead industrial lighting, realistic brushed metal, glass, and copper coil textures, sharp depth of field, shot on full-frame DSLR 35mm lens, balanced exposure, no text, no words, no letters, no watermark
+
+---

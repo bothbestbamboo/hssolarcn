@@ -152,8 +152,9 @@
   },
   {
     "title": "离网逆变器纯正弦波与工频高频区别：带载能力与选型方法",
-    "slug": "",
-    "published": false
+    "slug": "news-110",
+    "published": true,
+    "model": "Pro"
   },
   {
     "title": "太阳能MPPT控制器完整指南：追踪算法原理、参数匹配与接线",
