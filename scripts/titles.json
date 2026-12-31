@@ -158,8 +158,9 @@
   },
   {
     "title": "太阳能MPPT控制器完整指南：追踪算法原理、参数匹配与接线",
-    "slug": "",
-    "published": false
+    "slug": "news-111",
+    "published": true,
+    "model": "Pro"
   },
   {
     "title": "户用光储系统容量怎么配？按日用电量测算组件与电池配置方法",
