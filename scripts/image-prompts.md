@@ -208,3 +208,13 @@
   > Wide-angle 16:9 photorealistic commercial industrial documentary photography inside a clean modern off-grid solar power equipment room. Mounted neatly on a light-grey concrete utility wall are a sleek matte-white compact high-frequency pure sine wave off-grid solar inverter on the left and a heavier brushed-steel low-frequency toroidal-transformer off-grid inverter cabinet on the right, showing neat copper busbars and ventilation louvers. Below them stand modular dark-grey LiFePO4 battery storage racks on a raised steel base with neatly routed weatherproof black and red DC conduits and circuit breaker enclosures. An open service window on the far wall reveals sunlit rows of deep-navy N-type bifacial monocrystalline solar panels on galvanized steel racking under a clear sky. Natural crisp daylight balanced with neutral overhead industrial lighting, realistic brushed metal, glass, and copper coil textures, sharp depth of field, shot on full-frame DSLR 35mm lens, balanced exposure, no text, no words, no letters, no watermark
 
 ---
+
+### news-111 | 太阳能MPPT控制器完整指南：追踪算法原理、参数匹配与接线
+- **生成时间**：2026-12-31 16:06:46（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-111.md`
+- **图片路径**：`public/Uploads/images/2026/news-111.jpg`
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 photorealistic commercial industrial documentary photography inside a clean modern off-grid solar power equipment room. Mounted neatly on a light-grey concrete wall is a sleek dark-grey solar MPPT charge controller with vertical extruded aluminum cooling fins and tidy heavy-gauge red and black insulated DC solar cables routed through straight PVC trunking into a compact distribution enclosure containing DIN-rail DC circuit breakers, a surge protective device, and exposed insulated copper busbars. Beneath the wall stands a modular dark-slate LiFePO4 battery storage cabinet on a raised steel frame. Through a wide sunlit industrial glass window on the right, neatly aligned rows of deep-navy N-type bifacial monocrystalline solar panels sit on hot-dip galvanized steel racking under a crisp clear sky. Authentic neutral daylight balanced with soft overhead LED illumination, sharp realistic brushed metal, copper lug, and glass textures, shot on full-frame DSLR 35mm lens, balanced exposure, shallow natural depth of field, no text, no words, no letters, no watermark
+
+---
