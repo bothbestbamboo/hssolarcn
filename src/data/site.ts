@@ -23,7 +23,9 @@ export const SITE = {
   email: 'info@hssolar.com',
   address: '安徽宣城市宁国经开区兴盛路',
   wechatQr: '/Uploads/images/20241116/673877212cc64.jpg',
-  copyright: 'Copyright © 2026 宣城宏晟光伏科技有限公司 版权所有',
+  get copyright() {
+    return `Copyright © ${new Date().getFullYear()} 宣城宏晟光伏科技有限公司 版权所有`;
+  },
   web3formsKey: '007ddd91-be4f-4381-b504-f9464f95e06d',
   friendlyLinks: [
     { name: 'HS Solar English Site', href: 'https://www.hssolar.com/' },
