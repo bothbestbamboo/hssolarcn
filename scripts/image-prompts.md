@@ -218,3 +218,13 @@
   > Wide-angle 16:9 photorealistic commercial industrial documentary photography inside a clean modern off-grid solar power equipment room. Mounted neatly on a light-grey concrete wall is a sleek dark-grey solar MPPT charge controller with vertical extruded aluminum cooling fins and tidy heavy-gauge red and black insulated DC solar cables routed through straight PVC trunking into a compact distribution enclosure containing DIN-rail DC circuit breakers, a surge protective device, and exposed insulated copper busbars. Beneath the wall stands a modular dark-slate LiFePO4 battery storage cabinet on a raised steel frame. Through a wide sunlit industrial glass window on the right, neatly aligned rows of deep-navy N-type bifacial monocrystalline solar panels sit on hot-dip galvanized steel racking under a crisp clear sky. Authentic neutral daylight balanced with soft overhead LED illumination, sharp realistic brushed metal, copper lug, and glass textures, shot on full-frame DSLR 35mm lens, balanced exposure, shallow natural depth of field, no text, no words, no letters, no watermark
 
 ---
+
+### news-112 | 户用光储系统容量怎么配？按日用电量测算组件与电池配置方法
+- **生成时间**：2027-01-01 16:08:08（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-112.md`
+- **图片路径**：`public/Uploads/images/2026/news-112.jpg`
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 photorealistic architectural documentary photography of a clean modern residential home equipped with a complete solar plus battery storage system. On the sunlit exterior side porch utility wall made of smooth light-grey stucco stone, a sleek matte-white hybrid solar inverter is neatly mounted beside two stacked dark-slate modular LiFePO4 home battery storage cabinets on a low concrete plinth, with straight tidy conduit piping and a compact grey DC breaker enclosure. Overhead and angling along the crisp pitched dark tiled roof in the upper frame, rows of deep-navy N-type bifacial monocrystalline solar panels sit flush on anodized aluminum mounting rails under a clear bright sky. A lush green courtyard edge and natural morning sunlight cast balanced soft shadows across the paving stones. Realistic brushed metal, tempered solar glass, and stone textures, sharp depth of field, shot on full-frame DSLR 24mm lens, neutral natural color grading, no text, no words, no letters, no watermark
+
+---
