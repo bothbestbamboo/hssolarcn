@@ -228,3 +228,13 @@
   > Wide-angle 16:9 photorealistic architectural documentary photography of a clean modern residential home equipped with a complete solar plus battery storage system. On the sunlit exterior side porch utility wall made of smooth light-grey stucco stone, a sleek matte-white hybrid solar inverter is neatly mounted beside two stacked dark-slate modular LiFePO4 home battery storage cabinets on a low concrete plinth, with straight tidy conduit piping and a compact grey DC breaker enclosure. Overhead and angling along the crisp pitched dark tiled roof in the upper frame, rows of deep-navy N-type bifacial monocrystalline solar panels sit flush on anodized aluminum mounting rails under a clear bright sky. A lush green courtyard edge and natural morning sunlight cast balanced soft shadows across the paving stones. Realistic brushed metal, tempered solar glass, and stone textures, sharp depth of field, shot on full-frame DSLR 24mm lens, neutral natural color grading, no text, no words, no letters, no watermark
 
 ---
+
+### news-113 | 太阳能农业灌溉水泵系统指南：深井提水配置、选型与冬季保养
+- **生成时间**：2027-01-02 16:08:23（文本模型：`Pro`）
+- **配图来源**：`本地占位图（待生图替换）`
+- **对应博文**：`src/content/news/news-113.md`
+- **图片路径**：`public/Uploads/images/2026/news-113.jpg`
+- **英文生图提示词（16:9）**：
+  > Wide-angle 16:9 photorealistic commercial industrial documentary photography of a modern solar-powered agricultural deep-well irrigation station beside sunlit terraced farmland and an orchard in rural China. Mounted on hot-dip galvanized steel racking raised above dry gravel ground are two neat rows of deep-navy N-type TOPCon bifacial monocrystalline solar panels angled toward clear morning sunlight. Beside the array sits a galvanized steel wellhead with a stainless-steel flanged discharge riser pipe, pressure gauge, and blue insulated water pipeline leading toward an elevated concrete agricultural storage reservoir tank in the midground. A weatherproof grey outdoor solar pump VFD control enclosure with neat black and red DC conduits and grounding strap stands mounted on a concrete pedestal next to the wellhead. Crisp natural daylight, realistic brushed steel, tempered glass, and dry earth textures, shallow natural depth of field, shot on full-frame DSLR 24mm lens, balanced neutral exposure, no text, no words, no letters, no watermark
+
+---
